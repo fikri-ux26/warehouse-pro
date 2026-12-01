@@ -390,8 +390,7 @@ async function doExport(){
     let data4=(hist||[]).map((x,i)=>({"NO":i+1,"WAKTU":x.created_at?new Date(x.created_at).toLocaleString("id-ID"):"","TYPE":x.type,"AREA":x.area,"RACK":x.rack,"KODE RAK":x.code,"ITEM CODE":x.item_code,"QTY":x.qty,"USER":x.username}));
     let ws4=XLSX.utils.json_to_sheet(data4.length?data4:[{"WAKTU":"Belum ada history"}]);
     ws4['!cols']=[{wch:6},{wch:20},{wch:8},{wch:18},{wch:22},{wch:14},{wch:16},{wch:10},{wch:14}];
-    XLSX.utils.book_append_sheet(wb,ws4,"History");
-
+XLSX.utils.book_append_sheet(wb,ws4,"Riwayat Transaksi");
     let tgl=new Date(); let dd=String(tgl.getDate()).padStart(2,'0'); let mm=String(tgl.getMonth()+1).padStart(2,'0'); let yyyy=tgl.getFullYear();
     let namaFile="Warehouse_"+dd+"-"+mm+"-"+yyyy+".xlsx";
     XLSX.writeFile(wb,namaFile);
