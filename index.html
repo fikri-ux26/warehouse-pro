@@ -191,7 +191,7 @@ async function loadMasterItems(){
   let {data}=await supabaseClient.from("item_master").select("*").order("item_code");
   let el=document.getElementById("masterList"); if(!el) return;
   if(!data||!data.length){ el.innerHTML="Belum ada master"; return; }
-  el.innerHTML=data.slice(-10).reverse().map(x=>`<div style="display:flex;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:6px;margin-top:4px;border:1px solid #E2E8F0"><span><b>${x.item_code}</b> - ${x.item_description||""} (${x.uom||""}) ${x.item_code_lama?" / Lama: "+x.item_code_lama:""}</span><button onclick="hapusMaster(${x.id})" style="border:0;background:#FEE2E2;color:#991B1B;padding:4px 8px;border-radius:6px">Hapus</button></div>`).join("")+`<p style="color:#94A3B8">Menampilkan 10 master terbaru, total: ${data.length}</p>`;
+  el.innerHTML=data.slice(-10).reverse().map(x=>`<div style="display:flex;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:6px;margin-top:4px;border:1px solid #E2E8F0"><span><b>${x.item_code}</b> - ${x.item_description||""} (${x.uom||""}) ${x.item_code_lama?" / Lama: "+x.item_code_lama:""}</span><button onclick="hapusMaster(${x.id},'${x.item_code}')" style="border:0;background:#FEE2E2;color:#991B1B;padding:4px 8px;border-radius:6px">Hapus</button></div>`).join("")+`<p style="color:#94A3B8">Menampilkan 10 master terbaru, total: ${data.length}</p>`;
 }
 async function saveMasterItem(){
   if(!CURRENT_USER||CURRENT_USER.role!=="ADMIN") return alert("Cuma Admin");
@@ -203,9 +203,10 @@ async function saveMasterItem(){
   document.getElementById("m_code").value=""; document.getElementById("m_desc").value=""; document.getElementById("m_uom").value=""; document.getElementById("m_lama").value="";
   await loadAllData(); loadMasterItems();
 }
-async function hapusMaster(id){
-  if(!confirm("Hapus master ini?")) return;
-  await supabaseClient.from("item_master").delete().eq("id",id);
+async function hapusMaster(id, itemCode){
+  if(!confirm("Yakin hapus Master " + (itemCode||"") + "?\n\nOK = Hapus\nBatal = Ga jadi")) return;
+  let {error} = await supabaseClient.from("item_master").delete().eq("id",id);
+  if(error) return alert("Gagal hapus master: "+error.message);
   await loadAllData(); loadMasterItems();
 }
 async function loadRackItems(code){
@@ -216,7 +217,7 @@ async function loadRackItems(code){
   let {data}=await supabaseClient.from("rack_items").select("*").eq("code",code).order("id");
   let head=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Isi ${code}</b><span style="color:#888;font-size:12px">(${data?data.length:0} jenis)</span></div><button onclick="tambahItemKeRak()" style="padding:8px 10px;border:0;border-radius:8px;background:#0f172a;color:#fff;margin-top:8px">+ Tambah Item ke Rak</button>`;
   if(!data||data.length===0){ box.innerHTML=head+`<p style="color:#888;font-size:13px">Belum ada item di ${code}</p>`; return; }
-  box.innerHTML=head+data.map(x=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;background:#f8fafc;padding:8px;border-radius:8px;margin-top:6px;font-size:13px"><span><b>${x.item_code}</b><br><small style="color:#475569;font-size:11px;line-height:1.3;display:block;max-width:220px">${x.item_description||"-"}</small><small style="color:#64748b">${x.uom||""} • ${x.qty||0} pcs</small></span><button onclick="hapusItemRak(${x.id},'${code}')" style="border:0;background:#fee2e2;color:#991b1b;padding:6px 8px;border-radius:6px">Hapus</button></div>`).join("");
+  box.innerHTML=head+data.map(x=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;background:#f8fafc;padding:8px;border-radius:8px;margin-top:6px;font-size:13px"><span><b>${x.item_code}</b><br><small style="color:#475569;font-size:11px;line-height:1.3;display:block;max-width:220px">${x.item_description||"-"}</small><small style="color:#64748b">${x.uom||""} • ${x.qty||0} pcs</small></span><button onclick="hapusItemRak(${x.id},'${code}','${x.item_code}')" style="border:0;background:#fee2e2;color:#991b1b;padding:6px 8px;border-radius:6px">Hapus</button></div>`).join("");
 }
 async function syncRackTotal(code){
   let {data:allItems}=await supabaseClient.from("rack_items").select("qty").eq("code",code);
@@ -240,11 +241,13 @@ async function ubahQtyItem(id,code,qtyLama,tambah){
   if(qtyBaru===0){ if(!confirm('QTY jadi 0, hapus item ini?')) return; await supabaseClient.from("rack_items").delete().eq("id",id); } else { await supabaseClient.from("rack_items").update({qty:qtyBaru}).eq("id",id); }
   await syncRackTotal(code); await loadRackItems(code); loadAllData();
 }
-async function hapusRackItem(id,code){
-  if(!confirm("Hapus item ini dari rak?")) return;
-  await supabaseClient.from("rack_items").delete().eq("id",id);
+async function hapusItemRak(id, code, itemCode){
+  if(!confirm("Yakin hapus " + (itemCode||"") + " dari rak " + code + "?\n\nOK = Hapus\nBatal = Ga jadi")) return;
+  let {error} = await supabaseClient.from("rack_items").delete().eq("id",id);
+  if(error) return alert("Gagal hapus: "+error.message);
   await syncRackTotal(code); await loadRackItems(code); loadAllData();
 }
+async function hapusRackItem(id, code, itemCode){ return hapusItemRak(id, code, itemCode); }
 async function doOut(){
   if(CURRENT_USER.role==="VIEWER") return alert("Viewer tidak bisa IN/OUT");
   let code=document.getElementById("fCode").value, qty=parseInt(document.getElementById("fQty").value||"0");
