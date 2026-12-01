@@ -333,64 +333,73 @@ async function renderSearch(){
   }).join("")+`</tbody></table>`;
 }
 async function doExport(){
-  // Ambil SEMUA rack_items, di-loop biar ga kepotong 1000
-  let allItems = []; let fromI = 0;
-  while(true){
-    let {data} = await supabaseClient.from("rack_items").select("*").order("code").range(fromI, fromI+999);
-    if(!data || !data.length) break;
-    allItems = allItems.concat(data);
-    if(data.length < 1000) break;
-    fromI += 1000;
+  try{
+    if(typeof XLSX === "undefined"){ alert("Library Excel (XLSX) gagal ke-load, coba refresh / ganti jaringan"); return; }
+    alert("Export dimulai, tunggu sebentar...");
+
+    let allItems = []; let fromI = 0;
+    while(true){
+      let {data, error} = await supabaseClient.from("rack_items").select("*").order("code").range(fromI, fromI+999);
+      if(error) throw error;
+      if(!data || !data.length) break;
+      allItems = allItems.concat(data);
+      if(data.length < 1000) break;
+      fromI += 1000;
+    }
+
+    let perRak = {};
+    allItems.forEach(x=>{
+      if(!perRak[x.code]) perRak[x.code] = [];
+      perRak[x.code].push(x);
+    });
+
+    let all = getAllSlots().sort((a,b)=>(a.area+a.rack+a.code).localeCompare(b.area+b.rack+b.code));
+    let petaRak = {};
+    all.forEach(x=>{ petaRak[x.code] = x; });
+
+    let data1 = all.map((x,i)=>{
+      let items = perRak[x.code] || [];
+      let totalQty = items.reduce((s,y)=>s+(y.qty||0),0);
+      let desc = items.map(y=>y.item_code+" ("+y.qty+") "+(y.item_description||"")).join(" | ");
+      return {"NO":i+1,"AREA":x.area,"RACK":x.rack,"KODE RAK":x.code,"STATUS":totalQty>0?"TERISI":"KOSONG","JUMLAH QTY":totalQty,"TERISI":totalQty>0?"YA":"","KOSONG":totalQty===0?"YA":"","LAST UPDATE":x.last_update?new Date(x.last_update).toLocaleString("id-ID"):"","ITEM DESCRIPTION":desc,"UPDATED BY":x.updated_by||""};
+    });
+    let ws1=XLSX.utils.json_to_sheet(data1);
+    ws1['!cols']=[{wch:6},{wch:18},{wch:22},{wch:14},{wch:10},{wch:12},{wch:8},{wch:8},{wch:40},{wch:20},{wch:14}];
+
+    let data2 = allItems.map(x=>({"KODE RAK":x.code,"AREA":(petaRak[x.code]?.area||""),"RACK":(petaRak[x.code]?.rack||""),"ITEM CODE":x.item_code,"ITEM DESCRIPTION":x.item_description||"","UOM":x.uom||"","QTY":x.qty||0}));
+    let ws2=XLSX.utils.json_to_sheet(data2.length?data2:[{"KODE RAK":"Belum ada item"}]);
+    ws2['!cols']=[{wch:14},{wch:18},{wch:22},{wch:16},{wch:40},{wch:10},{wch:10}];
+
+    let wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws1,"Rekap Rak");
+    XLSX.utils.book_append_sheet(wb,ws2,"Detail Isi Rak");
+
+    let ws3=XLSX.utils.json_to_sheet(ITEM_MASTER.map((x,i)=>({"NO":i+1,"ITEM CODE":x.item_code,"ITEM DESCRIPTION":x.item_description,"UOM":x.uom,"ITEM CODE LAMA":x.item_code_lama})));
+    ws3['!cols']=[{wch:6},{wch:16},{wch:40},{wch:10},{wch:16}];
+    XLSX.utils.book_append_sheet(wb,ws3,"Master Item");
+
+    let hist = []; let fromH = 0;
+    while(true){
+      let {data, error} = await supabaseClient.from("transactions").select("*").order("created_at",{ascending:true}).range(fromH, fromH+999);
+      if(error) throw error;
+      if(!data || !data.length) break;
+      hist = hist.concat(data);
+      if(data.length < 1000) break;
+      fromH += 1000;
+    }
+    let data4=(hist||[]).map((x,i)=>({"NO":i+1,"WAKTU":x.created_at?new Date(x.created_at).toLocaleString("id-ID"):"","TYPE":x.type,"AREA":x.area,"RACK":x.rack,"KODE RAK":x.code,"ITEM CODE":x.item_code,"QTY":x.qty,"USER":x.username}));
+    let ws4=XLSX.utils.json_to_sheet(data4.length?data4:[{"WAKTU":"Belum ada history"}]);
+    ws4['!cols']=[{wch:6},{wch:20},{wch:8},{wch:18},{wch:22},{wch:14},{wch:16},{wch:10},{wch:14}];
+    XLSX.utils.book_append_sheet(wb,ws4,"History");
+
+    let tgl=new Date(); let dd=String(tgl.getDate()).padStart(2,'0'); let mm=String(tgl.getMonth()+1).padStart(2,'0'); let yyyy=tgl.getFullYear();
+    let namaFile="Warehouse_"+dd+"-"+mm+"-"+yyyy+".xlsx";
+    XLSX.writeFile(wb,namaFile);
+    alert("Export berhasil! Cek folder Download: "+namaFile);
+  }catch(e){
+    alert("Export GAGAL: "+(e.message||e));
+    console.log("EXPORT ERROR", e);
   }
-
-  let perRak = {};
-  allItems.forEach(x=>{
-    if(!perRak[x.code]) perRak[x.code] = [];
-    perRak[x.code].push(x);
-  });
-
-  let all = getAllSlots().sort((a,b)=>(a.area+a.rack+a.code).localeCompare(b.area+b.rack+b.code));
-  // Buat peta kode rak -> area / rack biar Detail ga kosong
-  let petaRak = {};
-  all.forEach(x=>{ petaRak[x.code] = x; });
-
-  let data1 = all.map((x,i)=>{
-    let items = perRak[x.code] || [];
-    let totalQty = items.reduce((s,y)=>s+(y.qty||0),0);
-    let desc = items.map(y=>y.item_code+" ("+y.qty+") "+(y.item_description||"")).join(" | ");
-    return {"NO":i+1,"AREA":x.area,"RACK":x.rack,"KODE RAK":x.code,"STATUS":totalQty>0?"TERISI":"KOSONG","JUMLAH QTY":totalQty,"TERISI":totalQty>0?"YA":"","KOSONG":totalQty===0?"YA":"","LAST UPDATE":x.last_update?new Date(x.last_update).toLocaleString("id-ID"):"","ITEM DESCRIPTION":desc,"UPDATED BY":x.updated_by||""};
-  });
-  let ws1=XLSX.utils.json_to_sheet(data1);
-  ws1['!cols']=[{wch:6},{wch:18},{wch:22},{wch:14},{wch:10},{wch:12},{wch:8},{wch:8},{wch:40},{wch:20},{wch:14}];
-
-  let data2 = allItems.map(x=>({"KODE RAK":x.code,"AREA":(petaRak[x.code]?.area||""),"RACK":(petaRak[x.code]?.rack||""),"ITEM CODE":x.item_code,"ITEM DESCRIPTION":x.item_description||"","UOM":x.uom||"","QTY":x.qty||0}));
-  let ws2=XLSX.utils.json_to_sheet(data2.length?data2:[{"KODE RAK":"Belum ada item"}]);
-  ws2['!cols']=[{wch:14},{wch:18},{wch:22},{wch:16},{wch:40},{wch:10},{wch:10}];
-
-  let wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws1,"Rekap Rak");
-  XLSX.utils.book_append_sheet(wb,ws2,"Detail Isi Rak");
-
-  let ws3=XLSX.utils.json_to_sheet(ITEM_MASTER.map((x,i)=>({"NO":i+1,"ITEM CODE":x.item_code,"ITEM DESCRIPTION":x.item_description,"UOM":x.uom,"ITEM CODE LAMA":x.item_code_lama})));
-  ws3['!cols']=[{wch:6},{wch:16},{wch:40},{wch:10},{wch:16}];
-  XLSX.utils.book_append_sheet(wb,ws3,"Master Item");
-
-  // HISTORY - ambil semua juga, biar ga kepotong
-  let hist = []; let fromH = 0;
-  while(true){
-    let {data} = await supabaseClient.from("transactions").select("*").order("created_at",{ascending:true}).range(fromH, fromH+999);
-    if(!data || !data.length) break;
-    hist = hist.concat(data);
-    if(data.length < 1000) break;
-    fromH += 1000;
-  }
-  let data4=(hist||[]).map((x,i)=>({"NO":i+1,"WAKTU":x.created_at?new Date(x.created_at).toLocaleString("id-ID"):"","TYPE":x.type,"AREA":x.area,"RACK":x.rack,"KODE RAK":x.code,"ITEM CODE":x.item_code,"QTY":x.qty,"USER":x.username}));
-  let ws4=XLSX.utils.json_to_sheet(data4.length?data4:[{"WAKTU":"Belum ada history"}]);
-  ws4['!cols']=[{wch:6},{wch:20},{wch:8},{wch:18},{wch:22},{wch:14},{wch:16},{wch:10},{wch:14}];
-  XLSX.utils.book_append_sheet(wb,ws4,"History");
-
-  let tgl=new Date(); let dd=String(tgl.getDate()).padStart(2,'0'); let mm=String(tgl.getMonth()+1).padStart(2,'0'); let yyyy=tgl.getFullYear();
-  XLSX.writeFile(wb,"Warehouse_"+dd+"-"+mm+"-"+yyyy+".xlsx");
 }
 setInterval(()=>{ let c=document.getElementById("clock"); if(c) c.textContent=new Date().toLocaleString("id-ID"); },1000);
 </script>
