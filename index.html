@@ -4,15 +4,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Warehouse Pro - Sidebar GRID</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#F1F5F9;color:#1E293B;font-size:13px}
 button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit}
-
-/* ===== LOGIN - TETAP BAGUS ===== */
 .login-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0F172A,#1E40AF 55%,#2563EB);padding:20px}
 .login-card{background:#fff;width:100%;max-width:380px;border-radius:16px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}
 .login-card h1{margin:0;font-size:26px;font-weight:800}
@@ -20,8 +18,6 @@ input,select{font-family:inherit}
 .login-card input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #CBD5E1;outline:none;font-size:14px}
 .login-card .btn{width:100%;padding:12px;border:none;border-radius:10px;background:#2563EB;color:#fff;font-weight:800;font-size:15px;margin-top:18px}
 .err-box{display:none;background:#FEE2E2;color:#991B1B;font-size:13px;padding:10px;border-radius:10px;margin-top:12px}
-
-/* ===== LAYOUT ALA CMPS - SIDEBAR PUTIH ===== */
 .layout{display:flex;min-height:100vh}
 .sidebar{width:260px;min-width:260px;background:#fff;border-right:1px solid #E2E8F0;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 .sidebar h2{margin:0 0 2px;font-size:17px;font-weight:800;color:#0F172A;padding:0 10px}
@@ -34,14 +30,10 @@ input,select{font-family:inherit}
 .main{flex:1;padding:20px;min-width:0}
 .topbar{display:flex;gap:10px;align-items:center;background:#fff;padding:12px 14px;border-radius:10px;border:1px solid #E2E8F0;flex-wrap:wrap}
 .search-input{flex:1;min-width:200px;padding:10px 14px;border-radius:8px;border:1px solid #CBD5E1;outline:none;font-size:13px}
-
-/* ===== CARDS ATAS - KAYA DI FOTO ===== */
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
 .cards .card{background:#fff;border-radius:10px;padding:14px;border:1px solid #E2E8F0}
 .cards .card small{display:block;color:#64748B;font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
 .cards .card b{font-size:22px}
-
-/* ===== PANEL + TABEL ALA CMPS ===== */
 .panel{background:#fff;border-radius:10px;padding:18px;margin-top:14px;border:1px solid #E2E8F0;overflow:auto}
 .panel h3{font-size:15px;font-weight:700;margin:0 0 12px;color:#0F172A}
 .row{display:flex;gap:12px;flex-wrap:wrap}
@@ -52,16 +44,12 @@ input,select{font-family:inherit}
 .btn-out{background:#DC2626;color:#fff;border:0;padding:11px 20px;border-radius:8px;font-weight:700}
 .filter-btn{padding:8px 14px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-weight:600;font-size:12px;color:#334155}
 .filter-btn.on{background:#2563EB;color:#fff;border-color:#2563EB}
-
-/* TABEL - PERSIS FOTO */
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 thead th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#64748B;font-weight:700;text-align:left;padding:10px;border-bottom:1px solid #E2E8F0;background:#F8FAFC}
 td{padding:12px 10px;border-bottom:1px solid #F1F5F9;vertical-align:middle}
 .badge-in,.badge-out{padding:4px 14px;border-radius:999px;font-weight:700;font-size:11px}
 .badge-in{background:#16A34A;color:#fff}
 .badge-out{background:#DC2626;color:#fff}
-
-/* GRID RAK */
 .grid-scroll{overflow-x:auto;padding-bottom:8px}
 .grid-row{display:flex;gap:12px;align-items:flex-start}
 .rack-col{min-width:150px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px}
@@ -72,122 +60,73 @@ td{padding:12px 10px;border-bottom:1px solid #F1F5F9;vertical-align:middle}
 .slot.kosong{background:#fff}
 .slot.active{outline:2px solid #2563EB}
 .slot b{display:block;font-size:13px}
-
 @media(max-width:800px){
   .layout{flex-direction:column}
   .sidebar{width:100%;min-width:0;height:auto;position:static;border-right:0;border-bottom:1px solid #E2E8F0}
   .cards{grid-template-columns:1fr 1fr}
   .main{padding:12px}
 }
-</style>  <div id="loadingOverlay">
-  <div class="spinner"></div>
-  <div style="color:white;margin-top:10px;">Memproses...</div>
-</div>
+</style>
+<div id="loadingOverlay"><div class="spinner"></div><div style="color:white;margin-top:10px;">Memproses...</div></div>
 <style>
-#loadingOverlay{
-  display:none;
-  position:fixed; top:0; left:0; right:0; bottom:0;
-  background:rgba(0,0,0,0.5);
-  z-index:9999;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-}
-.spinner{
-  width:50px; height:50px;
-  border:5px solid #ddd;
-  border-top:5px solid #25D366;
-  border-radius:50%;
-  animation:putar 0.8s linear infinite;
-}
-@keyframes putar{ to{ transform:rotate(360deg); } }
+#loadingOverlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:9999;flex-direction:column;align-items:center;justify-content:center}
+.spinner{width:50px;height:50px;border:5px solid #ddd;border-top:5px solid #25D366;border-radius:50%;animation:putar 0.8s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
 </style>
 <div id="loginPage" class="login-bg"><div class="login-card"><h1>Warehouse Pro</h1><p style="color:#64748b;font-size:13px">Login dulu ya</p><label>USERNAME</label><input id="lgUser" placeholder="username"><label>PASSWORD</label><input id="lgPass" type="password" placeholder="password" onkeydown="if(event.key==='Enter') doLogin()"><div id="lgErr" class="err-box"></div><button class="btn" onclick="doLogin()">Masuk Dashboard</button></div></div>
-
 <div id="dashPage" style="display:none">
 <div class="layout">
-  <!-- SIDEBAR KIRI -->
-  <div class="sidebar">
-    <h2>📦 WAREHOUSE PRO</h2><p>Denah Gudang • 3.004 Rak • GRID</p>
-    <button class="nav-btn on" id="mDash" onclick="showPage('dash')">🏠 Dashboard GRID<small>Lihat denah gudang + IN / OUT</small></button>
-    <button class="nav-btn" id="mSearch" onclick="showPage('search')">🔍 Search<small>Cari kode rak / item</small></button>
-    <button class="nav-btn" id="mHist" onclick="showPage('history')">🕒 History Terakhir<small>20 transaksi terakhir, real-time</small></button>
-    <button class="nav-btn" id="mExport" onclick="doExport()">📥 Export CSV<small>Download semua stok</small></button>
-    <div class="user-box"><b id="userPill">-</b><br><span id="clock" style="color:#94a3b8"></span><br><span style="color:#4ade80">● LIVE - Real-time</span><br><br><button onclick="doLogout()" style="width:100%;padding:10px;border:0;border-radius:8px;background:#fee2e2;color:#991b1b;font-weight:700;cursor:pointer">Logout</button></div>
-    <p style="margin-top:14px">Hijau = TERISI<br>Putih = KOSONG<br>Klik kotak untuk IN / OUT</p>
-  </div>
-
-  <!-- KONTEN KANAN -->
-  <div class="main">
-    <div class="topbar">
-      <b id="pageTitle">Dashboard GRID</b>
-      <input id="globalSearch" class="search-input" placeholder="🔍 Search global - ketik A0111 / FH0111 / SA.01.1 / PLA-000001..." oninput="onGlobalSearch(this.value)">
-      <span id="liveDot" style="font-size:12px;color:#16a34a;font-weight:700">● LIVE</span>
-    </div>
-
-    <!-- PAGE DASHBOARD -->
-    <div id="page-dash">
-      <div class="cards">
-        <div class="card"><small>Total Rak</small><b id="cTotalAll">0</b></div>
-        <div class="card"><small>Terisi</small><b id="cTerisi" style="color:#16a34a">0</b></div>
-        <div class="card"><small>Kosong</small><b id="cKosong" style="color:#ea580c">0</b></div>
-        <div class="card"><small>Total Qty</small><b id="cQty" style="color:#2563eb">0</b></div>
-      </div>
-      <div class="panel">
-        <h3 style="margin:0 0 12px">Form IN / OUT - Klik kotak di bawah langsung keisi</h3>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:12px"><span><b>Rak Dipilih:</b> <span id="infoRack">-</span></span><span><b>Terisi:</b> <span id="infoTerisi">0</span></span><span><b>Kosong:</b> <span id="infoKosong">0</span></span><span><b>Qty:</b> <span id="infoQty">0</span></span></div>
-        <div class="row"><div class="col"><label>AREA</label><select id="fArea"></select></div><div class="col"><label>RACK</label><select id="fRack"></select></div><div class="col"><label>KODE RAK</label><select id="fCode"></select></div><div class="col"><label>QTY</label><input id="fQty" type="number" value="1" min="1"></div></div>
-        <div class="row" style="margin-top:12px"><div class="col"><label>ITEM CODE</label><input id="fItem" list="itemList" placeholder="PLA-000001"><datalist id="itemList"></datalist></div><div class="col"><label>ITEM DESCRIPTION</label><input id="fDesc" readonly></div><div class="col"><label>UOM</label><input id="fUom" readonly></div><div class="col"><label>ITEM CODE LAMA</label><input id="fLama" readonly></div></div>
-        <div class="row" style="margin-top:14px"><button class="btn-in" id="btnIn" onclick="doIn()">+ STOCK IN</button><button class="btn-out" id="btnOut" onclick="doOut()">- STOCK OUT</button><span id="msg"></span></div>
-        <div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px">
-  <div id="rackItemsBox"><p style="color:#888;font-size:13px">Klik rak dulu untuk liat item di dalamnya</p></div>
+<div class="sidebar">
+<h2>📦 WAREHOUSE PRO</h2><p>Denah Gudang • 3.004 Rak • GRID</p>
+<button class="nav-btn on" id="mDash" onclick="showPage('dash')">🏠 Dashboard GRID<small>Lihat denah gudang + IN / OUT</small></button>
+<button class="nav-btn" id="mSearch" onclick="showPage('search')">🔍 Search<small>Cari kode rak / item</small></button>
+<button class="nav-btn" id="mHist" onclick="showPage('history')">🕒 History Terakhir<small>20 transaksi terakhir, real-time</small></button>
+<button class="nav-btn" id="mExport" onclick="doExport()">📥 Export CSV<small>Download semua stok</small></button>
+<div class="user-box"><b id="userPill">-</b><br><span id="clock" style="color:#94a3b8"></span><br><span style="color:#4ade80">● LIVE - Real-time</span><br><br><button onclick="doLogout()" style="width:100%;padding:10px;border:0;border-radius:8px;background:#fee2e2;color:#991b1b;font-weight:700;cursor:pointer">Logout</button></div>
+<p style="margin-top:14px">Hijau = TERISI<br>Putih = KOSONG<br>Klik kotak untuk IN / OUT</p>
 </div>
-      </div>
-      <div class="panel">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="filter-btn on" id="btnAll" onclick="setAreaFilter('')">Semua</button><button class="filter-btn" id="btnRM1" onclick="setAreaFilter('RAW MATERIAL')">RAW MATERIAL (1.777)</button><button class="filter-btn" id="btnSmall" onclick="setAreaFilter('SMALL RACK')">SMALL RACK (42)</button><button class="filter-btn" id="btnRM2" onclick="setAreaFilter('RAW MATERIAL (2)')">RAW MATERIAL (2) (1.185)</button>
-        <button class="filter-btn" id="btnChem" onclick="setAreaFilter('CHEMICAL')">CHEMICAL</button>
-<button class="filter-btn" id="btnCrit" onclick="setAreaFilter('CRITICAL')">CRITICAL</button></div>
-        <div id="gridContainer"></div>
-        <div id="footCount" style="font-size:12px;color:#888;text-align:center;margin-top:8px"></div>
-      </div>
-    </div>
+<div class="main">
+<div class="topbar"><b id="pageTitle">Dashboard GRID</b><input id="globalSearch" class="search-input" placeholder="🔍 Search global - ketik A0111 / FH0111 / SA.01.1 / PLA-000001..." oninput="onGlobalSearch(this.value)"><span id="liveDot" style="font-size:12px;color:#16a34a;font-weight:700">● LIVE</span></div>
+<div id="page-dash">
+<div class="cards"><div class="card"><small>Total Rak</small><b id="cTotalAll">0</b></div><div class="card"><small>Terisi</small><b id="cTerisi" style="color:#16a34a">0</b></div><div class="card"><small>Kosong</small><b id="cKosong" style="color:#ea580c">0</b></div><div class="card"><small>Total Qty</small><b id="cQty" style="color:#2563eb">0</b></div></div>
+<div class="panel">
+<h3 style="margin:0 0 12px">Form IN / OUT - Klik kotak di bawah langsung keisi</h3>
+<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:12px"><span><b>Rak Dipilih:</b> <span id="infoRack">-</span></span><span><b>Terisi:</b> <span id="infoTerisi">0</span></span><span><b>Kosong:</b> <span id="infoKosong">0</span></span><span><b>Qty:</b> <span id="infoQty">0</span></span></div>
+<div class="row"><div class="col"><label>AREA</label><select id="fArea"></select></div><div class="col"><label>RACK</label><select id="fRack"></select></div><div class="col"><label>KODE RAK</label><select id="fCode"></select></div><div class="col"><label>QTY</label><input id="fQty" type="number" value="1" min="1"></div></div>
+<div class="row" style="margin-top:12px"><div class="col"><label>ITEM CODE</label><input id="fItem" list="itemList" placeholder="PLA-000001"><datalist id="itemList"></datalist></div><div class="col"><label>ITEM DESCRIPTION</label><input id="fDesc" readonly></div><div class="col"><label>UOM</label><input id="fUom" readonly></div><div class="col"><label>ITEM CODE LAMA</label><input id="fLama" readonly></div></div>
+<div class="row" style="margin-top:14px"><button class="btn-in" id="btnIn" onclick="doIn()">+ STOCK IN</button><button class="btn-out" id="btnOut" onclick="doOut()">- STOCK OUT</button><span id="msg"></span></div>
 
-    <!-- PAGE SEARCH -->
-    <div id="page-search" style="display:none">
-      <div class="panel"><h3>🔍 Hasil Search</h3><p style="font-size:13px;color:#64748b">Ketik di search atas. Bisa cari kode rak, item code, atau deskripsi.</p><div id="searchResult"></div></div>
-    </div>
-
-    <!-- PAGE HISTORY -->
-    <div id="page-history" style="display:none">
-      <div class="panel"><h3>🕒 History Terakhir - 20 Transaksi Terakhir</h3><p style="font-size:12px;color:#64748b">Update otomatis kalau ada yang IN / OUT dari HP lain.</p><table><thead><tr><th>Waktu</th><th>Type</th><th>Kode Rak</th><th>Item</th><th>Qty</th><th>User</th></tr></thead><tbody id="histBody"><tr><td colspan="6" style="text-align:center;color:#888">Belum ada transaksi</td></tr></tbody></table></div>
-    </div>
-  </div>
+<!-- MASTER ITEM - CUMA ADMIN - BARIS BARU -->
+<div id="masterBox" style="display:none;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin-top:14px">
+<b style="font-size:14px">Master Item - Tambah Kode Baru (Admin Only)</b>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<input id="m_code" placeholder="ITEM CODE baru" style="flex:1;min-width:140px;padding:10px;border:1px solid #CBD5E1;border-radius:8px">
+<input id="m_desc" placeholder="ITEM DESCRIPTION" style="flex:2;min-width:180px;padding:10px;border:1px solid #CBD5E1;border-radius:8px">
+<input id="m_uom" placeholder="UOM" style="width:90px;padding:10px;border:1px solid #CBD5E1;border-radius:8px">
+<input id="m_lama" placeholder="ITEM CODE LAMA" style="flex:1;min-width:140px;padding:10px;border:1px solid #CBD5E1;border-radius:8px">
+<button onclick="saveMasterItem()" style="padding:10px 16px;border:0;border-radius:8px;background:#2563EB;color:#fff;font-weight:700">+ Simpan Master</button>
 </div>
+<div id="masterList" style="margin-top:10px;font-size:12px"></div>
 </div>
 
+<div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px"><div id="rackItemsBox"><p style="color:#888;font-size:13px">Klik rak dulu untuk liat item di dalamnya</p></div></div>
+</div>
+<div class="panel">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="filter-btn on" id="btnAll" onclick="setAreaFilter('')">Semua</button><button class="filter-btn" id="btnRM1" onclick="setAreaFilter('RAW MATERIAL')">RAW MATERIAL (1.777)</button><button class="filter-btn" id="btnSmall" onclick="setAreaFilter('SMALL RACK')">SMALL RACK (42)</button><button class="filter-btn" id="btnRM2" onclick="setAreaFilter('RAW MATERIAL (2)')">RAW MATERIAL (2) (1.185)</button><button class="filter-btn" id="btnChem" onclick="setAreaFilter('CHEMICAL')">CHEMICAL</button><button class="filter-btn" id="btnCrit" onclick="setAreaFilter('CRITICAL')">CRITICAL</button></div>
+<div id="gridContainer"></div><div id="footCount" style="font-size:12px;color:#888;text-align:center;margin-top:8px"></div>
+</div>
+</div>
+<div id="page-search" style="display:none"><div class="panel"><h3>🔍 Hasil Search</h3><p style="font-size:13px;color:#64748b">Ketik di search atas. Bisa cari kode rak, item code, atau deskripsi.</p><div id="searchResult"></div></div></div>
+<div id="page-history" style="display:none"><div class="panel"><h3>🕒 History Terakhir - 20 Transaksi Terakhir</h3><p style="font-size:12px;color:#64748b">Update otomatis kalau ada yang IN / OUT dari HP lain.</p><table><thead><tr><th>Waktu</th><th>Type</th><th>Kode Rak</th><th>Item</th><th>Qty</th><th>User</th></tr></thead><tbody id="histBody"><tr><td colspan="6" style="text-align:center;color:#888">Belum ada transaksi</td></tr></tbody></table></div></div>
+</div></div></div>
 <script>
 const SUPABASE_URL = "https://scubdphdxcwwhtimchoq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ep7431Nv5EwHUpxCswGlXw_Hb2IhIA2";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let CURRENT_USER=null, RACK_DATA={}, ITEM_MASTER=[], ACTIVE_AREA="", SELECTED_CODE="", GLOBAL_Q="";
-  // ===== LOADING + TOAST =====
-function showLoading(text = "Menyimpan...") {
-    const el = document.getElementById("loadingOverlay");
-    if (el) el.style.display = "flex";
-}
-  
-function hideLoading() {
-  document.getElementById("loadingOverlay").style.display = "none";
-  document.querySelectorAll("button").forEach(b => b.disabled = false);
-}
-function showToast(pesan, sukses = true) {
-  const t = document.getElementById("toast");
-  t.textContent = pesan;
-  t.style.background = sukses ? "#16a34a" : "#dc2626";
-  t.style.display = "block";
-  setTimeout(() => t.style.display = "none", 3000);
-}
-
+function showLoading(text="Menyimpan..."){const el=document.getElementById("loadingOverlay"); if(el) el.style.display="flex";}
+function hideLoading(){document.getElementById("loadingOverlay").style.display="none"; document.querySelectorAll("button").forEach(b=>b.disabled=false);}
+function showToast(pesan,sukses=true){const t=document.getElementById("toast"); t.textContent=pesan; t.style.background=sukses?"#16a34a":"#dc2626"; t.style.display="block"; setTimeout(()=>t.style.display="none",3000);}
 async function doLogin(){
   showLoading();
   try{
@@ -196,35 +135,20 @@ async function doLogin(){
     if(!u||!p) return showErr("Isi username dan password");
     let {data,error}=await supabaseClient.from("users").select("*").eq("username",u).single();
     if(error||!data) return showErr("Username tidak ditemukan");
-    
-    // FIX: terima password polos ATAU hash bcrypt
-    let ok = (p === data.password_hash);
-    if(!ok){
-      try{ ok=bcrypt.compareSync(p,data.password_hash); }catch(e){}
-    }
+    let ok=(p===data.password_hash);
+    if(!ok){ try{ ok=bcrypt.compareSync(p,data.password_hash);}catch(e){} }
     if(!ok) return showErr("Password salah");
-    
     CURRENT_USER={username:data.username,role:(data.role||"VIEWER").toUpperCase()};
     document.getElementById("loginPage").style.display="none";
     document.getElementById("dashPage").style.display="block";
     document.getElementById("userPill").textContent=CURRENT_USER.username+" • "+CURRENT_USER.role;
-    await loadAllData(); subscribeRealtime(); loadHistory();
-  }catch(e){
-    showErr("Login gagal: "+e.message);
-  }finally{
-    hideLoading();
-  }
+    await loadAllData(); checkMasterBox(); subscribeRealtime(); loadHistory();
+  }catch(e){ showErr("Login gagal: "+e.message); }finally{ hideLoading(); }
 }
 function showErr(m){let e=document.getElementById("lgErr"); e.textContent=m; e.style.display="block";}
 function doLogout(){ CURRENT_USER=null; document.getElementById("dashPage").style.display="none"; document.getElementById("loginPage").style.display="flex"; }
-
-function showPage(p){
-  ["dash","search","history"].forEach(x=>{ document.getElementById("page-"+x).style.display = x===p?"block":"none"; document.getElementById("m"+(x==="dash"?"Dash":x==="search"?"Search":"Hist")).classList.toggle("on", x===p); });
-  document.getElementById("pageTitle").textContent = p==="dash"?"Dashboard GRID":p==="search"?"Search":p==="history"?"History Terakhir":"Dashboard";
-  if(p==="history") loadHistory();
-}
+function showPage(p){ ["dash","search","history"].forEach(x=>{ document.getElementById("page-"+x).style.display=x===p?"block":"none"; document.getElementById("m"+(x==="dash"?"Dash":x==="search"?"Search":"Hist")).classList.toggle("on",x===p); }); document.getElementById("pageTitle").textContent=p==="dash"?"Dashboard GRID":p==="search"?"Search":p==="history"?"History Terakhir":"Dashboard"; if(p==="history") loadHistory(); }
 function onGlobalSearch(v){ GLOBAL_Q=v.toLowerCase(); if(v.trim()!=="") showPage("search"); render(); renderSearch(); }
-
 async function loadAllData(){
   ITEM_MASTER=[]; let fromM=0;
   while(true){ let {data}=await supabaseClient.from("item_master").select("*").range(fromM,fromM+999); if(!data||data.length===0) break; ITEM_MASTER=ITEM_MASTER.concat(data); if(data.length<1000) break; fromM+=1000; }
@@ -246,15 +170,11 @@ async function doIn(){
   if(CURRENT_USER.role==="VIEWER") return alert("Viewer tidak bisa IN/OUT");
   let code=document.getElementById("fCode").value, qty=parseInt(document.getElementById("fQty").value||"0");
   let itemCode=document.getElementById("fItem").value.trim().toUpperCase();
-  if(!code || !qty || !itemCode) return alert("Lengkapi Kode, Item & Qty");
+  if(!code||!qty||!itemCode) return alert("Lengkapi Kode, Item & Qty");
   let {data:slot}=await supabaseClient.from("racks").select("*").eq("code",code).single();
   if(!slot) return alert("Kode rak tidak ditemukan");
   let {data:ada}=await supabaseClient.from("rack_items").select("*").eq("code",code).eq("item_code",itemCode).maybeSingle();
-  if(ada){
-    await supabaseClient.from("rack_items").update({qty:(ada.qty||0)+qty}).eq("id",ada.id);
-  } else {
-    await supabaseClient.from("rack_items").insert({code, item_code:itemCode, item_description:document.getElementById("fDesc").value, uom:document.getElementById("fUom").value, qty});
-  }
+  if(ada){ await supabaseClient.from("rack_items").update({qty:(ada.qty||0)+qty}).eq("id",ada.id); } else { await supabaseClient.from("rack_items").insert({code,item_code:itemCode,item_description:document.getElementById("fDesc").value,uom:document.getElementById("fUom").value,qty}); }
   let {data:allItems}=await supabaseClient.from("rack_items").select("qty").eq("code",code);
   let total=(allItems||[]).reduce((s,x)=>s+(x.qty||0),0);
   await supabaseClient.from("racks").update({jumlah_qty:total,rak_terisi:true,rak_kosong:false,last_update:new Date().toISOString(),updated_by:CURRENT_USER.username}).eq("code",code);
@@ -262,82 +182,81 @@ async function doIn(){
   document.getElementById("msg").textContent="Berhasil IN "+qty+" "+itemCode+" ke "+code;
   loadAllData(); loadRackItems(code);
 }
-
-async function loadRackItems(code){
-  code = code || SELECTED_CODE || document.getElementById("fCode").value;
-  if(!code) return;
-  SELECTED_CODE = code;
-  let box = document.getElementById("rackItemsBox");
-  if(!box) return;
-  box.innerHTML = '<p style="color:#888;font-size:13px">Loading...</p>';
-  let {data} = await supabaseClient.from("rack_items").select("*").eq("code",code).order("id");
-  let head = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Isi '+code+' ('+(data?data.length:0)+' jenis):</b><button onclick="tambahItemKeRak()" style="background:#16a34a;color:#fff;border:none;padding:6px 12px;border-radius:20px;cursor:pointer;font-weight:bold">+ Tambah</button></div>';
-  if(!data || data.length===0){ box.innerHTML = head + '<p style="color:#888;font-size:13px">Belum ada item di '+code+'</p>'; return; }
-  box.innerHTML = head + data.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:8px;border-radius:8px;margin-top:6px;font-size:13px"><span><b>'+x.item_code+'</b> - '+(x.item_description||"")+'</span><span><b>Qty '+x.qty+'</b> <button onclick="ubahQtyItem('+x.id+',\''+code+'\','+x.qty+',-1)" style="border:1px solid #ddd;padding:2px 8px;border-radius:6px;cursor:pointer">-</button> <button onclick="ubahQtyItem('+x.id+',\''+code+'\','+x.qty+',1)" style="border:1px solid #ddd;padding:2px 8px;border-radius:6px;cursor:pointer">+</button> <button onclick="hapusRackItem('+x.id+',\''+code+'\')" style="color:red;border:0;background:none;cursor:pointer">✕</button></span></div>').join("");
+// MASTER - CUMA ADMIN - BARU
+function checkMasterBox(){
+  let box=document.getElementById("masterBox"); if(!box) return;
+  if(CURRENT_USER && CURRENT_USER.role==="ADMIN"){ box.style.display="block"; loadMasterItems(); } else { box.style.display="none"; }
 }
-
+async function loadMasterItems(){
+  let {data}=await supabaseClient.from("item_master").select("*").order("item_code");
+  let el=document.getElementById("masterList"); if(!el) return;
+  if(!data||!data.length){ el.innerHTML="Belum ada master"; return; }
+  el.innerHTML=data.slice(-10).reverse().map(x=>`<div style="display:flex;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:6px;margin-top:4px;border:1px solid #E2E8F0"><span><b>${x.item_code}</b> - ${x.item_description||""} (${x.uom||""}) ${x.item_code_lama?" / Lama: "+x.item_code_lama:""}</span><button onclick="hapusMaster(${x.id})" style="border:0;background:#FEE2E2;color:#991B1B;padding:4px 8px;border-radius:6px">Hapus</button></div>`).join("")+`<p style="color:#94A3B8">Menampilkan 10 master terbaru, total: ${data.length}</p>`;
+}
+async function saveMasterItem(){
+  if(!CURRENT_USER||CURRENT_USER.role!=="ADMIN") return alert("Cuma Admin");
+  let code=document.getElementById("m_code").value.trim().toUpperCase();
+  if(!code) return alert("Isi ITEM CODE dulu");
+  let {error}=await supabaseClient.from("item_master").insert({item_code:code,item_description:document.getElementById("m_desc").value.trim(),uom:document.getElementById("m_uom").value.trim(),item_code_lama:document.getElementById("m_lama").value.trim()});
+  if(error) return alert("Gagal: "+error.message);
+  alert("Master tersimpan di Supabase!");
+  document.getElementById("m_code").value=""; document.getElementById("m_desc").value=""; document.getElementById("m_uom").value=""; document.getElementById("m_lama").value="";
+  await loadAllData(); loadMasterItems();
+}
+async function hapusMaster(id){
+  if(!confirm("Hapus master ini?")) return;
+  await supabaseClient.from("item_master").delete().eq("id",id);
+  await loadAllData(); loadMasterItems();
+}
+async function loadRackItems(code){
+  SELECTED_CODE=code;
+  document.getElementById("rackItemsBox").style.display="block";
+  let box=document.getElementById("rackItemsBox"); if(!box) return;
+  box.innerHTML='<p style="color:#888;font-size:13px">Loading...</p>';
+  let {data}=await supabaseClient.from("rack_items").select("*").eq("code",code).order("id");
+  let head=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Isi ${code}</b><span style="color:#888;font-size:12px">(${data?data.length:0} jenis)</span></div><button onclick="tambahItemKeRak()" style="padding:8px 10px;border:0;border-radius:8px;background:#0f172a;color:#fff;margin-top:8px">+ Tambah Item ke Rak</button>`;
+  if(!data||data.length===0){ box.innerHTML=head+`<p style="color:#888;font-size:13px">Belum ada item di ${code}</p>`; return; }
+  box.innerHTML=head+data.map(x=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;background:#f8fafc;padding:8px;border-radius:8px;margin-top:6px;font-size:13px"><span><b>${x.item_code}</b><br><small style="color:#475569;font-size:11px;line-height:1.3;display:block;max-width:220px">${x.item_description||"-"}</small><small style="color:#64748b">${x.uom||""} • ${x.qty||0} pcs</small></span><button onclick="hapusItemRak(${x.id},'${code}')" style="border:0;background:#fee2e2;color:#991b1b;padding:6px 8px;border-radius:6px">Hapus</button></div>`).join("");
+}
 async function syncRackTotal(code){
   let {data:allItems}=await supabaseClient.from("rack_items").select("qty").eq("code",code);
   let total=(allItems||[]).reduce((s,x)=>s+(x.qty||0),0);
   await supabaseClient.from("racks").update({jumlah_qty:total,rak_terisi:total>0,rak_kosong:total===0,last_update:new Date().toISOString()}).eq("code",code);
   return total;
 }
-
 async function tambahItemKeRak(){
-  let code = SELECTED_CODE || document.getElementById("fCode").value;
-  let itemCode = document.getElementById("fItem").value.trim().toUpperCase();
-  let qty = parseInt(document.getElementById("fQty").value||"0");
+  let code=SELECTED_CODE||document.getElementById("fCode").value;
+  let itemCode=document.getElementById("fItem").value.trim().toUpperCase();
+  let qty=parseInt(document.getElementById("fQty").value||"0");
   if(!code) return alert("Klik dulu raknya");
   if(!itemCode) return alert("Isi Item Code dulu di form atas");
   let {data:ada}=await supabaseClient.from("rack_items").select("*").eq("code",code).eq("item_code",itemCode).maybeSingle();
-  if(ada){
-    await supabaseClient.from("rack_items").update({qty:(ada.qty||0)+qty}).eq("id",ada.id);
-  } else {
-    await supabaseClient.from("rack_items").insert({code, item_code:itemCode, item_description:document.getElementById("fDesc").value, uom:document.getElementById("fUom").value, qty});
-  }
-  await syncRackTotal(code);
-  await loadRackItems(code); loadAllData();
-  document.getElementById("msg").textContent = "Item "+itemCode+" ditambah ke "+code;
+  if(ada){ await supabaseClient.from("rack_items").update({qty:(ada.qty||0)+qty}).eq("id",ada.id); } else { await supabaseClient.from("rack_items").insert({code,item_code:itemCode,item_description:document.getElementById("fDesc").value,uom:document.getElementById("fUom").value,qty}); }
+  await syncRackTotal(code); await loadRackItems(code); loadAllData();
+  document.getElementById("msg").textContent="Item "+itemCode+" ditambah ke "+code;
 }
-
-async function ubahQtyItem(id, code, qtyLama, tambah){
-  let qtyBaru = parseInt(qtyLama) + tambah;
-  if(qtyBaru < 0) return;
-  if(qtyBaru === 0){
-    if(!confirm('QTY jadi 0, hapus item ini?')) return;
-    await supabaseClient.from("rack_items").delete().eq("id",id);
-  } else {
-    await supabaseClient.from("rack_items").update({qty:qtyBaru}).eq("id",id);
-  }
-  await syncRackTotal(code);
-  await loadRackItems(code); loadAllData();
+async function ubahQtyItem(id,code,qtyLama,tambah){
+  let qtyBaru=parseInt(qtyLama)+tambah; if(qtyBaru<0) return;
+  if(qtyBaru===0){ if(!confirm('QTY jadi 0, hapus item ini?')) return; await supabaseClient.from("rack_items").delete().eq("id",id); } else { await supabaseClient.from("rack_items").update({qty:qtyBaru}).eq("id",id); }
+  await syncRackTotal(code); await loadRackItems(code); loadAllData();
 }
-
-async function hapusRackItem(id, code){
+async function hapusRackItem(id,code){
   if(!confirm("Hapus item ini dari rak?")) return;
   await supabaseClient.from("rack_items").delete().eq("id",id);
-  await syncRackTotal(code);
-  await loadRackItems(code); loadAllData();
+  await syncRackTotal(code); await loadRackItems(code); loadAllData();
 }
-
 async function doOut(){
   if(CURRENT_USER.role==="VIEWER") return alert("Viewer tidak bisa IN/OUT");
   let code=document.getElementById("fCode").value, qty=parseInt(document.getElementById("fQty").value||"0");
   let itemCode=document.getElementById("fItem").value.trim().toUpperCase();
-  if(!code || !qty || !itemCode) return alert("Isi Kode Rak, Item Code & Qty dulu - biar ketauan barang mana yang dikeluarin");
+  if(!code||!qty||!itemCode) return alert("Isi Kode Rak, Item Code & Qty dulu - biar ketauan barang mana yang dikeluarin");
   let {data:slot}=await supabaseClient.from("racks").select("*").eq("code",code).single();
   if(!slot) return alert("Kode rak tidak ditemukan");
-  // Cari barangnya di rack_items - PISAH per kode
   let {data:item}=await supabaseClient.from("rack_items").select("*").eq("code",code).eq("item_code",itemCode).maybeSingle();
   if(!item) return alert("Barang "+itemCode+" ga ada di "+code);
-  if((item.qty||0) < qty) return alert("Stok "+itemCode+" di "+code+" cuma "+item.qty);
-  let sisaItem = item.qty - qty;
-  if(sisaItem === 0){
-    await supabaseClient.from("rack_items").delete().eq("id",item.id);
-  } else {
-    await supabaseClient.from("rack_items").update({qty:sisaItem}).eq("id",item.id);
-  }
-  // Total rak = jumlah semua item yang masih ada di rak itu
+  if((item.qty||0)<qty) return alert("Stok "+itemCode+" di "+code+" cuma "+item.qty);
+  let sisaItem=item.qty-qty;
+  if(sisaItem===0){ await supabaseClient.from("rack_items").delete().eq("id",item.id); } else { await supabaseClient.from("rack_items").update({qty:sisaItem}).eq("id",item.id); }
   let {data:allItems}=await supabaseClient.from("rack_items").select("qty").eq("code",code);
   let total=(allItems||[]).reduce((s,x)=>s+(x.qty||0),0);
   await supabaseClient.from("racks").update({jumlah_qty:total,rak_terisi:total>0,rak_kosong:total===0,last_update:new Date().toISOString(),updated_by:CURRENT_USER.username}).eq("code",code);
@@ -345,7 +264,6 @@ async function doOut(){
   document.getElementById("msg").textContent="Berhasil OUT "+qty+" "+itemCode+" dari "+code;
   loadAllData(); loadRackItems(code);
 }
-
 function getAllSlots(){let a=[]; for(let x in RACK_DATA) for(let r in RACK_DATA[x]) RACK_DATA[x][r].forEach(v=>a.push(v)); return a;}
 function initDropdowns(){
   let fA=document.getElementById("fArea"), fR=document.getElementById("fRack"); fA.innerHTML=""; Object.keys(RACK_DATA).forEach(a=> fA.innerHTML+=`<option>${a}</option>`);
@@ -365,14 +283,14 @@ function onRackChange(){
   document.getElementById("infoKosong").textContent=list.filter(x=>x.rak_kosong).length;
   document.getElementById("infoQty").textContent=list.reduce((s,x)=>s+(x.jumlah_qty||0),0);
 }
-function setAreaFilter(a){ ACTIVE_AREA=a; ["btnAll","btnRM1","btnSmall","btnRM2","btnChem","btnCrit"].forEach(id=> document.getElementById(id).classList.remove("on")); document.getElementById(a===""?"btnAll":a==="RAW MATERIAL"?"btnRM1":a==="SMALL RACK"?"btnSmall":a==="RAW MATERIAL (2)"?"btnRM2":a==="CHEMICAL"?"btnChem":"btnCrit").classList.add("on"); render(); }async function selectSlot(code,area,rack){
+function setAreaFilter(a){ ACTIVE_AREA=a; ["btnAll","btnRM1","btnSmall","btnRM2","btnChem","btnCrit"].forEach(id=> document.getElementById(id).classList.remove("on")); document.getElementById(a===""?"btnAll":a==="RAW MATERIAL"?"btnRM1":a==="SMALL RACK"?"btnSmall":a==="RAW MATERIAL (2)"?"btnRM2":a==="CHEMICAL"?"btnChem":"btnCrit").classList.add("on"); render(); }
+async function selectSlot(code,area,rack){
   SELECTED_CODE=code; document.getElementById("fArea").value=area;
   let fR=document.getElementById("fRack"); for(let i=0;i<fR.options.length;i++){ if(fR.options[i].value===rack && fR.options[i].getAttribute("data-area")===area){ fR.selectedIndex=i; break; } }
   onRackChange(); document.getElementById("fCode").value=code; onRackChange(); showPage("dash"); render();
   document.querySelector(".panel").scrollIntoView({behavior:"smooth"});
   await loadRackItems(code);
 }
-
 function render(){
   let all=getAllSlots();
   document.getElementById("cTotalAll").textContent=all.length.toLocaleString("id-ID");
@@ -390,8 +308,7 @@ function render(){
       if(list.length===0) return; totalShown+=list.length;
       let terisi=(RACK_DATA[area][rack]||[]).filter(x=>x.rak_terisi).length;
       racksHtml+=`<div class="rack-col"><div class="rack-head">${rack}<span>${RACK_DATA[area][rack].length} slot • ${terisi} terisi</span></div>`;
-      list.forEach(x=>{ let cls=x.rak_terisi?"terisi":"kosong"; let act=x.code===SELECTED_CODE?" active":""; // BARU - pisah: kalau 1 jenis, tunjukin namanya. Kalau banyak jenis, tunjukin jumlah jenisnya
-let det=x.rak_terisi?`<span style="font-size:10px">${x.item_code||""} • ${x.jumlah_qty} pcs</span>`:`<span style="font-size:10px;color:#94a3b8">KOSONG</span>`; racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><b>${x.code}</b>${det}</div>`; });
+      list.forEach(x=>{ let cls=x.rak_terisi?"terisi":"kosong"; let act=x.code===SELECTED_CODE?" active":""; let det=x.rak_terisi?`<span style="font-size:10px">${x.item_code||""} • ${x.jumlah_qty} pcs</span>`:`<span style="font-size:10px;color:#94a3b8">KOSONG</span>`; racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><b>${x.code}</b>${det}</div>`; });
       racksHtml+=`</div>`;
     });
     if(!racksHtml) return;
@@ -402,54 +319,34 @@ let det=x.rak_terisi?`<span style="font-size:10px">${x.item_code||""} • ${x.ju
 }
 async function renderSearch(){
   let el=document.getElementById("searchResult"); if(!GLOBAL_Q){ el.innerHTML=`<p style="color:#888">Ketik di search atas untuk cari...</p>`; return; }
-  let {data:itemsTambahan} = await supabaseClient.from("rack_items").select("*").ilike("item_code","%"+GLOBAL_Q+"%");
-  let kodeDariTambahan = (itemsTambahan||[]).map(x=>x.code);
+  let {data:itemsTambahan}=await supabaseClient.from("rack_items").select("*").ilike("item_code","%"+GLOBAL_Q+"%");
+  let kodeDariTambahan=(itemsTambahan||[]).map(x=>x.code);
   let all=getAllSlots().filter(x=> x.code.toLowerCase().includes(GLOBAL_Q) || (x.item_code||"").toLowerCase().includes(GLOBAL_Q) || (x.item_description||"").toLowerCase().includes(GLOBAL_Q) || kodeDariTambahan.includes(x.code));
   if(all.length===0){ el.innerHTML=`<p>Tidak ketemu "${GLOBAL_Q}"</p>`; return; }
   el.innerHTML=`<p>Ditemukan ${all.length} hasil untuk "<b>${GLOBAL_Q}</b>"</p><table><thead><tr><th>Kode Rak</th><th>Area / Rack</th><th>Status</th><th>Isi Rak</th><th>Qty Total</th><th>Aksi</th></tr></thead><tbody>`+all.slice(0,50).map(x=>{
-    let extra = (itemsTambahan||[]).filter(y=>y.code===x.code).map(y=>y.item_code+" ("+y.qty+")").join(", ");
-    let isi = extra ? extra : ((x.item_code||"-")+" - "+(x.item_description||""));
+    let extra=(itemsTambahan||[]).filter(y=>y.code===x.code).map(y=>y.item_code+" ("+y.qty+")").join(", ");
+    let isi=extra?extra:((x.item_code||"-")+" - "+(x.item_description||""));
     return `<tr><td><b>${x.code}</b></td><td>${x.area} / ${x.rack}</td><td>${x.rak_terisi?"TERISI":"KOSONG"}</td><td>${isi}</td><td>${x.jumlah_qty||0}</td><td><button onclick="selectSlot('${x.code}','${x.area}','${x.rack}')">Pilih</button></td></tr>`;
   }).join("")+`</tbody></table>`;
 }
 function doExport(){
-  let all = getAllSlots().sort((a,b)=>(a.area+a.rack+a.code).localeCompare(b.area+b.rack+b.code));
-  // Sheet 1 - Rekap Rak
-  let data1 = all.map((x,i)=>({
-    "NO": i+1,
-    "AREA": x.area,
-    "RACK": x.rack,
-    "KODE RAK": x.code,
-    "STATUS": x.rak_terisi ? "TERISI" : "KOSONG",
-    "JUMLAH QTY": x.jumlah_qty||0,
-    "TERISI": x.rak_terisi ? "YA" : "",
-    "KOSONG": x.rak_kosong ? "YA" : "",
-    "LAST UPDATE": x.last_update ? new Date(x.last_update).toLocaleString("id-ID") : "",
-    "UPDATED BY": x.updated_by||""
-  }));
-  let ws1 = XLSX.utils.json_to_sheet(data1);
-  ws1['!cols'] = [{wch:6},{wch:18},{wch:22},{wch:14},{wch:10},{wch:12},{wch:8},{wch:8},{wch:20},{wch:14}];
-
-  // Sheet 2 - Detail Isi Rak
-  let data2 = [];
-  all.forEach(x=>{
-    if(x.item_code) data2.push({
-      "KODE RAK": x.code, "AREA": x.area, "RACK": x.rack,
-      "ITEM CODE": x.item_code, "ITEM DESCRIPTION": x.item_description||"",
-      "UOM": x.uom||"", "QTY": x.jumlah_qty||0
-    });
-  });
-  let ws2 = XLSX.utils.json_to_sheet(data2.length?data2:[{"KODE RAK":"Belum ada item"}]);
-  ws2['!cols'] = [{wch:14},{wch:18},{wch:22},{wch:16},{wch:40},{wch:10},{wch:10}];
-
-  let wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws1, "Rekap Rak");
-  XLSX.utils.book_append_sheet(wb, ws2, "Detail Isi Rak");
-  XLSX.writeFile(wb, "Warehouse_Pro_Rapi_"+new Date().toISOString().slice(0,10)+".xlsx");
+  let all=getAllSlots().sort((a,b)=>(a.area+a.rack+a.code).localeCompare(b.area+b.rack+b.code));
+  let data1=all.map((x,i)=>({"NO":i+1,"AREA":x.area,"RACK":x.rack,"KODE RAK":x.code,"STATUS":x.rak_terisi?"TERISI":"KOSONG","JUMLAH QTY":x.jumlah_qty||0,"TERISI":x.rak_terisi?"YA":"","KOSONG":x.rak_kosong?"YA":"","LAST UPDATE":x.last_update?new Date(x.last_update).toLocaleString("id-ID"):"","ITEM DESCRIPTION":x.item_description||"","UPDATED BY":x.updated_by||""}));
+  let ws1=XLSX.utils.json_to_sheet(data1);
+  ws1['!cols']=[{wch:6},{wch:18},{wch:22},{wch:14},{wch:10},{wch:12},{wch:8},{wch:8},{wch:40},{wch:20},{wch:14}];
+  let data2=[]; all.forEach(x=>{ if(x.item_code) data2.push({"KODE RAK":x.code,"AREA":x.area,"RACK":x.rack,"ITEM CODE":x.item_code,"ITEM DESCRIPTION":x.item_description||"","UOM":x.uom||"","QTY":x.jumlah_qty||0}); });
+  let ws2=XLSX.utils.json_to_sheet(data2.length?data2:[{"KODE RAK":"Belum ada item"}]);
+  ws2['!cols']=[{wch:14},{wch:18},{wch:22},{wch:16},{wch:40},{wch:10},{wch:10}];
+  let wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws1,"Rekap Rak");
+  XLSX.utils.book_append_sheet(wb,ws2,"Detail Isi Rak");
+  let ws3=XLSX.utils.json_to_sheet(ITEM_MASTER.map((x,i)=>({"NO":i+1,"ITEM CODE":x.item_code,"ITEM DESCRIPTION":x.item_description,"UOM":x.uom,"ITEM CODE LAMA":x.item_code_lama})));
+  ws3['!cols']=[{wch:6},{wch:16},{wch:40},{wch:10},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws3,"Master Item");
+  XLSX.writeFile(wb,"Warehouse_Pro_Rapi_"+new Date().toISOString().slice(0,10)+".xlsx");
 }
 setInterval(()=>{ let c=document.getElementById("clock"); if(c) c.textContent=new Date().toLocaleString("id-ID"); },1000);
 </script>
-
-<div id="toast" style="display:none; position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#16a34a; color:white; padding:12px 20px; border-radius:10px; font-weight:600; z-index:10000;"></div>
+<div id="toast" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#16a34a;color:white;padding:12px 20px;border-radius:10px;font-weight:600;z-index:10000;"></div>
 </body>
 </html>
