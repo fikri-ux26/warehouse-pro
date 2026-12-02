@@ -124,7 +124,19 @@ const SUPABASE_URL = "https://scubdphdxcwwhtimchoq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ep7431Nv5EwHUpxCswGlXw_Hb2IhIA2";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let CURRENT_USER=null, RACK_DATA={}, ITEM_MASTER=[], ACTIVE_AREA="", SELECTED_CODE="", GLOBAL_Q="";
-let gridPage = 1; let gridPageSize = 20;function showLoading(text="Menyimpan..."){const el=document.getElementById("loadingOverlay"); if(el) el.style.display="flex";}
+let gridPage = 1; let gridPageSize = 20;
+let rackPage = {}; // nyimpen halaman per rak, contoh: {"RAW MATERIAL|Rack A": 1}
+let RACK_NOTES = JSON.parse(localStorage.getItem("rack_notes")||"{}");
+function simpanNoteRak(area, rack){
+  let key = area+"|"+rack;
+  let lama = RACK_NOTES[key]||"";
+  let baru = prompt("Note untuk "+rack+" ("+area+"):", lama);
+  if(baru===null) return;
+  RACK_NOTES[key]=baru;
+  localStorage.setItem("rack_notes", JSON.stringify(RACK_NOTES));
+  render();
+}
+  function showLoading(text="Menyimpan..."){const el=document.getElementById("loadingOverlay"); if(el) el.style.display="flex";}
 function hideLoading(){document.getElementById("loadingOverlay").style.display="none"; document.querySelectorAll("button").forEach(b=>b.disabled=false);}
 function showToast(pesan,sukses=true){const t=document.getElementById("toast"); t.textContent=pesan; t.style.background=sukses?"#16a34a":"#dc2626"; t.style.display="block"; setTimeout(()=>t.style.display="none",3000);}
 async function doLogin(){
@@ -318,12 +330,28 @@ function render(){
   areas.forEach(area=>{
     let racks=Object.keys(RACK_DATA[area]||{}).sort();
     racks.forEach(rack=>{
-      let list=[...(RACK_DATA[area][rack]||[])].sort((a,b)=>a.code.localeCompare(b.code));
+            let list=[...(RACK_DATA[area][rack]||[])].sort((a,b)=>a.code.localeCompare(b.code));
       if(GLOBAL_Q) list=list.filter(x=> x.code.toLowerCase().includes(GLOBAL_Q) || (x.item_code||"").toLowerCase().includes(GLOBAL_Q) || (x.item_description||"").toLowerCase().includes(GLOBAL_Q));
       if(list.length===0) return;
       let terisi=(RACK_DATA[area][rack]||[]).filter(x=>x.rak_terisi).length;
-      let racksHtml=`<div class="rack-col"><div class="rack-head">${rack}<span>${RACK_DATA[area][rack].length} slot • ${terisi} terisi</span></div>`;
-      list.forEach(x=>{ let cls=x.rak_terisi?"terisi":"kosong"; let act=x.code===SELECTED_CODE?" active":""; let det=x.rak_terisi?`<span style="font-size:10px">${x.item_code||""} • ${x.jumlah_qty} pcs</span>`:`<span style="font-size:10px;color:#94a3b8">KOSONG</span>`; racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><b>${x.code}</b>${det}</div>`; });
+      let keyRak = area+"|"+rack;
+      let noteRak = RACK_NOTES[keyRak]||"";
+      let pg = rackPage[keyRak]||1;
+      let perRak = 20;
+      let totalPgRak = Math.max(1, Math.ceil(list.length/perRak));
+      if(pg>totalPgRak) pg=totalPgRak;
+      let listTampil = list.slice((pg-1)*perRak, pg*perRak);
+
+      let racksHtml=`<div class="rack-col"><div class="rack-head">${rack}<span>${RACK_DATA[area][rack].length} slot • ${terisi} terisi</span><button onclick="event.stopPropagation();simpanNoteRak('${area}','${rack}')" style="margin-left:6px;padding:2px 6px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:11px;cursor:pointer">📝 Note</button></div>`;
+      if(noteRak) racksHtml+=`<div style="background:#FEF9C3;border:1px solid #FDE68A;border-radius:6px;padding:6px;font-size:11px;margin-bottom:6px">📌 ${noteRak}</div>`;
+      listTampil.forEach(x=>{ let cls=x.rak_terisi?"terisi":"kosong"; let act=x.code===SELECTED_CODE?" active":""; let det=x.rak_terisi?`<span style="font-size:10px">${x.item_code||""} • ${x.jumlah_qty} pcs</span>`:`<span style="font-size:10px;color:#94a3b8">KOSONG</span>`; racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><b>${x.code}</b>${det}</div>`; });
+      if(totalPgRak>1){
+        racksHtml+=`<div style="display:flex;gap:4px;justify-content:center;margin-top:6px">
+          <button onclick="event.stopPropagation();rackPage['${keyRak}']=Math.max(1,${pg}-1);render()" ${pg<=1?"disabled":""} style="padding:4px 8px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:11px">⬅</button>
+          <span style="font-size:11px;align-self:center">${pg}/${totalPgRak}</span>
+          <button onclick="event.stopPropagation();rackPage['${keyRak}']=Math.min(${totalPgRak},${pg}+1);render()" ${pg>=totalPgRak?"disabled":""} style="padding:4px 8px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:11px">➡</button>
+        </div>`;
+      }
       racksHtml+=`</div>`;
       semuaKolom.push({area, html: racksHtml});
     });
