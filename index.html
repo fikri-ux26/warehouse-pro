@@ -106,8 +106,8 @@ td{padding:12px 10px;border-bottom:1px solid #F1F5F9;vertical-align:middle}
 <input id="m_lama" placeholder="ITEM CODE LAMA" style="flex:1;min-width:140px;padding:10px;border:1px solid #CBD5E1;border-radius:8px">
 <button onclick="saveMasterItem()" style="padding:10px 16px;border:0;border-radius:8px;background:#2563EB;color:#fff;font-weight:700">+ Simpan Master</button>
 </div>
-<div id="masterList" style="margin-top:10px;font-size:12px"></div>
-</div>
+<button onclick="toggleMasterList()" style="padding:8px 12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;font-weight:700;margin-top:10px">👁️ Lihat Daftar Master</button>
+<div id="masterList" style="display:none;margin-top:10px;font-size:12px"></div></div>
 
 <div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px"><div id="rackItemsBox"><p style="color:#888;font-size:13px">Klik rak dulu untuk liat item di dalamnya</p></div></div>
 </div>
@@ -124,7 +124,7 @@ const SUPABASE_URL = "https://scubdphdxcwwhtimchoq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ep7431Nv5EwHUpxCswGlXw_Hb2IhIA2";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let CURRENT_USER=null, RACK_DATA={}, ITEM_MASTER=[], ACTIVE_AREA="", SELECTED_CODE="", GLOBAL_Q="";
-function showLoading(text="Menyimpan..."){const el=document.getElementById("loadingOverlay"); if(el) el.style.display="flex";}
+let gridPage = 1; let gridPageSize = 20;function showLoading(text="Menyimpan..."){const el=document.getElementById("loadingOverlay"); if(el) el.style.display="flex";}
 function hideLoading(){document.getElementById("loadingOverlay").style.display="none"; document.querySelectorAll("button").forEach(b=>b.disabled=false);}
 function showToast(pesan,sukses=true){const t=document.getElementById("toast"); t.textContent=pesan; t.style.background=sukses?"#16a34a":"#dc2626"; t.style.display="block"; setTimeout(()=>t.style.display="none",3000);}
 async function doLogin(){
@@ -183,9 +183,17 @@ async function doIn(){
   loadAllData(); loadRackItems(code);
 }
 // MASTER - CUMA ADMIN - BARU
+// MASTER - CUMA ADMIN - BARU
 function checkMasterBox(){
   let box=document.getElementById("masterBox"); if(!box) return;
-  if(CURRENT_USER && CURRENT_USER.role==="ADMIN"){ box.style.display="block"; loadMasterItems(); } else { box.style.display="none"; }
+  if(CURRENT_USER && CURRENT_USER.role==="ADMIN"){ box.style.display="block"; } else { box.style.display="none"; }
+}
+  let masterListTerbuka = false;
+function toggleMasterList(){
+  masterListTerbuka = !masterListTerbuka;
+  let el = document.getElementById("masterList");
+  el.style.display = masterListTerbuka ? "block" : "none";
+  if(masterListTerbuka) loadMasterItems();
 }
 async function loadMasterItems(){
   let {data}=await supabaseClient.from("item_master").select("*").order("item_code");
@@ -286,8 +294,8 @@ function onRackChange(){
   document.getElementById("infoKosong").textContent=list.filter(x=>x.rak_kosong).length;
   document.getElementById("infoQty").textContent=list.reduce((s,x)=>s+(x.jumlah_qty||0),0);
 }
-function setAreaFilter(a){ ACTIVE_AREA=a; ["btnAll","btnRM1","btnSmall","btnRM2","btnChem","btnCrit"].forEach(id=> document.getElementById(id).classList.remove("on")); document.getElementById(a===""?"btnAll":a==="RAW MATERIAL"?"btnRM1":a==="SMALL RACK"?"btnSmall":a==="RAW MATERIAL (2)"?"btnRM2":a==="CHEMICAL"?"btnChem":"btnCrit").classList.add("on"); render(); }
-async function selectSlot(code,area,rack){
+function setAreaFilter(a){ ACTIVE_AREA=a; gridPage=1; ["btnAll","btnRM1","btnSmall","btnRM2","btnChem","btnCrit"].forEach(id=> document.getElementById(id).classList.remove("on")); document.getElementById(a===""?"btnAll":a==="RAW MATERIAL"?"btnRM1":a==="SMALL RACK"?"btnSmall":a==="RAW MATERIAL (2)"?"btnRM2":a==="CHEMICAL"?"btnChem":"btnCrit").classList.add("on"); render(); }  
+  async function selectSlot(code,area,rack){
   SELECTED_CODE=code; document.getElementById("fArea").value=area;
   let fR=document.getElementById("fRack"); for(let i=0;i<fR.options.length;i++){ if(fR.options[i].value===rack && fR.options[i].getAttribute("data-area")===area){ fR.selectedIndex=i; break; } }
   onRackChange(); document.getElementById("fCode").value=code; onRackChange(); showPage("dash"); render();
@@ -300,25 +308,50 @@ function render(){
   document.getElementById("cTerisi").textContent=all.filter(x=>x.rak_terisi).length;
   document.getElementById("cKosong").textContent=all.filter(x=>x.rak_kosong).length;
   document.getElementById("cQty").textContent=all.reduce((s,x)=>s+(x.jumlah_qty||0),0);
-  let order=["RAW MATERIAL","SMALL RACK","RAW MATERIAL (2)","CHEMICAL","CRITICAL"]; let areas=ACTIVE_AREA?[ACTIVE_AREA]:Object.keys(RACK_DATA); areas.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
-  let html="", totalShown=0;
+
+  // Kumpulin semua kolom rak dulu
+  let semuaKolom = [];
+  let order=["RAW MATERIAL","SMALL RACK","RAW MATERIAL (2)","CHEMICAL","CRITICAL"];
+  let areas=ACTIVE_AREA?[ACTIVE_AREA]:Object.keys(RACK_DATA);
+  areas.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+
   areas.forEach(area=>{
-    let racks=Object.keys(RACK_DATA[area]||{}).sort(); let areaSlots=[]; racks.forEach(r=> areaSlots=areaSlots.concat(RACK_DATA[area][r]));
-    let racksHtml="";
+    let racks=Object.keys(RACK_DATA[area]||{}).sort();
     racks.forEach(rack=>{
       let list=[...(RACK_DATA[area][rack]||[])].sort((a,b)=>a.code.localeCompare(b.code));
       if(GLOBAL_Q) list=list.filter(x=> x.code.toLowerCase().includes(GLOBAL_Q) || (x.item_code||"").toLowerCase().includes(GLOBAL_Q) || (x.item_description||"").toLowerCase().includes(GLOBAL_Q));
-      if(list.length===0) return; totalShown+=list.length;
+      if(list.length===0) return;
       let terisi=(RACK_DATA[area][rack]||[]).filter(x=>x.rak_terisi).length;
-      racksHtml+=`<div class="rack-col"><div class="rack-head">${rack}<span>${RACK_DATA[area][rack].length} slot • ${terisi} terisi</span></div>`;
+      let racksHtml=`<div class="rack-col"><div class="rack-head">${rack}<span>${RACK_DATA[area][rack].length} slot • ${terisi} terisi</span></div>`;
       list.forEach(x=>{ let cls=x.rak_terisi?"terisi":"kosong"; let act=x.code===SELECTED_CODE?" active":""; let det=x.rak_terisi?`<span style="font-size:10px">${x.item_code||""} • ${x.jumlah_qty} pcs</span>`:`<span style="font-size:10px;color:#94a3b8">KOSONG</span>`; racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><b>${x.code}</b>${det}</div>`; });
       racksHtml+=`</div>`;
+      semuaKolom.push({area, html: racksHtml});
     });
-    if(!racksHtml) return;
-    html+=`<div style="margin-top:18px"><b>${area} - ${areaSlots.length} Rak</b><div class="grid-scroll" style="margin-top:8px"><div class="grid-row">${racksHtml}</div></div></div>`;
   });
+
+  // PAGINATION - cuma 20 kolom rak per halaman
+  let totalPage = Math.max(1, Math.ceil(semuaKolom.length / gridPageSize));
+  if(gridPage > totalPage) gridPage = totalPage;
+  let mulai = (gridPage-1)*gridPageSize;
+  let tampil = semuaKolom.slice(mulai, mulai+gridPageSize);
+
+  let html = "";
+  // Kelompokin per area biar judul area-nya tetap ada
+  let perArea = {};
+  tampil.forEach(k=>{ if(!perArea[k.area]) perArea[k.area]=[]; perArea[k.area].push(k.html); });
+  for(let area in perArea){
+    html+=`<div style="margin-top:18px"><b>${area}</b><div class="grid-scroll" style="margin-top:8px"><div class="grid-row">${perArea[area].join("")}</div></div></div>`;
+  }
+
+  // Tombol halaman
+  html+=`<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px">
+    <button onclick="gridPage--;render()" ${gridPage<=1?"disabled":""} style="padding:8px 14px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-weight:700">⬅ Sebelumnya</button>
+    <span style="font-size:13px;font-weight:700">Halaman ${gridPage} / ${totalPage} • Total ${semuaKolom.length} Rak</span>
+    <button onclick="gridPage++;render()" ${gridPage>=totalPage?"disabled":""} style="padding:8px 14px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-weight:700">Berikutnya ➡</button>
+  </div>`;
+
   document.getElementById("gridContainer").innerHTML=html||`<p style="text-align:center;color:#888">Tidak ada hasil</p>`;
-  document.getElementById("footCount").textContent=`Total ${all.length} slot • Harusnya 3.004 • RAW MATERIAL 1.777 • SMALL RACK 42 • RAW MATERIAL (2) 1.185`;
+  document.getElementById("footCount").textContent=`Menampilkan 20 rak per halaman • Total ${all.length} slot • RAW MATERIAL 1.777 • SMALL RACK 42 • RAW MATERIAL (2) 1.185`;
 }
 async function renderSearch(){
   let el=document.getElementById("searchResult"); if(!GLOBAL_Q){ el.innerHTML=`<p style="color:#888">Ketik di search atas untuk cari...</p>`; return; }
