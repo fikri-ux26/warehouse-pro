@@ -361,11 +361,11 @@ function render(){
           det = `<span style="font-size:10px">${x.item_code||""}${desc?" • "+desc:""} • ${x.jumlah_qty} pcs</span>`;
         } else {
           det = `<span style="font-size:10px;color:#94a3b8">KOSONG</span>`;
-      racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${x.code}</b><span style="display:flex;gap:4px;align-items:center">${iconNote}<button onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" style="padding:2px 5px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:10px;cursor:pointer">📝 Note</button></span></div>${det}${noteTampil}</div>`;
+        }
+        racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${x.code}</b><span style="display:flex;gap:4px;align-items:center">${iconNote}<button onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" style="padding:2px 5px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:10px;cursor:pointer">📝 Note</button></span></div>${det}${noteTampil}</div>`;
       });
       racksHtml+=`</div>`;
-      semuaKolom.push({area, html: racksHtml});      semuaKolom.push({area, html: racksHtml});
-    });
+      semuaKolom.push({area, html: racksHtml});  
   });
   let totalPage = Math.max(1, Math.ceil(semuaKolom.length / gridPageSize));
   if(gridPage > totalPage) gridPage = totalPage;
