@@ -126,6 +126,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let CURRENT_USER=null, RACK_DATA={}, ITEM_MASTER=[], ACTIVE_AREA="", SELECTED_CODE="", GLOBAL_Q="";
 let gridPage = 1; let gridPageSize = 20;
 let rackPage = {}; // nyimpen halaman per rak, contoh: {"RAW MATERIAL|Rack A": 1}
+  let RACK_ITEMS_MAP = {};
 let SLOT_NOTES = {};
 try{ SLOT_NOTES = JSON.parse(localStorage.getItem("slot_notes")||"{}"); }catch(e){ SLOT_NOTES = {}; }
 function simpanNoteSlot(code){
@@ -166,8 +167,19 @@ async function loadAllData(){
   let all=[]; let fromR=0;
   while(true){ let {data}=await supabaseClient.from("racks").select("*").order("code").range(fromR,fromR+999); if(!data||data.length===0) break; all=all.concat(data); if(data.length<1000) break; fromR+=1000; }
   RACK_DATA={}; all.forEach(r=>{ if(!RACK_DATA[r.area]) RACK_DATA[r.area]={}; if(!RACK_DATA[r.area][r.rack]) RACK_DATA[r.area][r.rack]=[]; RACK_DATA[r.area][r.rack].push(r); });
-  initDropdowns(); render(); renderSearch();
-}
+  RACK_ITEMS_MAP = {};
+  let fromI = 0;
+  while(true){
+    let {data:items} = await supabaseClient.from("rack_items").select("*").range(fromI, fromI+999);
+    if(!items||items.length===0) break;
+    items.forEach(it=>{
+      if(!RACK_ITEMS_MAP[it.code]) RACK_ITEMS_MAP[it.code]=[];
+      RACK_ITEMS_MAP[it.code].push(it);
+    });
+    if(items.length<1000) break;
+    fromI+=1000;
+  }
+  initDropdowns(); render(); renderSearch();}
 function subscribeRealtime(){
   supabaseClient.channel("racks-live").on("postgres_changes",{event:"*",schema:"public",table:"racks"},()=>{ loadAllData(); document.getElementById("liveDot").textContent="● LIVE - Ada Update "+new Date().toLocaleTimeString("id-ID"); }).subscribe();
   supabaseClient.channel("trx-live").on("postgres_changes",{event:"*",schema:"public",table:"transactions"},()=>{ loadHistory(); }).subscribe();
@@ -342,8 +354,15 @@ function render(){
         let desc = x.item_description || (mst ? (mst.item_description||mst.description||"") : "");
         let noteSlot = SLOT_NOTES[x.code]||"";
         let iconNote = noteSlot ? `<span onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" title="${noteSlot.replace(/"/g,'')}" style="cursor:pointer;margin-left:4px">📌</span>` : "";
-        let det = x.rak_terisi ? `<span style="font-size:10px">${x.item_code||""}${desc?" • "+desc:""} • ${x.jumlah_qty} pcs</span>` : `<span style="font-size:10px;color:#94a3b8">KOSONG</span>`;
-        racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${x.code}</b><span style="display:flex;gap:4px;align-items:center">${iconNote}<button onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" style="padding:2px 5px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:10px;cursor:pointer">📝 Note</button></span></div>${det}</div>`;
+        let itemsRak = RACK_ITEMS_MAP[x.code]||[];
+        let det = "";
+        if(itemsRak.length>0){
+          det = `<span style="font-size:10px">${itemsRak.map(it=>`${it.item_code} • ${it.item_description||""} • ${it.qty} pcs`).join("<br>")}</span>`;
+        } else if(x.rak_terisi){
+          det = `<span style="font-size:10px">${x.item_code||""}${desc?" • "+desc:""} • ${x.jumlah_qty} pcs</span>`;
+        } else {
+          det = `<span style="font-size:10px;color:#94a3b8">KOSONG</span>`;
+        }        racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${x.code}</b><span style="display:flex;gap:4px;align-items:center">${iconNote}<button onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" style="padding:2px 5px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:10px;cursor:pointer">📝 Note</button></span></div>${det}</div>`;
       });
       racksHtml+=`</div>`;
       semuaKolom.push({area, html: racksHtml});
