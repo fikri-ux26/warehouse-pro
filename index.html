@@ -342,17 +342,8 @@ function render(){
       if(pg>totalPgRak) pg=totalPgRak;
       let listTampil = list.slice((pg-1)*perRak, pg*perRak);
 
-      let racksHtml=`<div class="rack-col"><div class="rack-head">${rack}<span>${RACK_DATA[area][rack].length} slot • ${terisi} terisi</span><button onclick="event.stopPropagation();simpanNoteRak('${area}','${rack}')" style="margin-left:6px;padding:2px 6px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:11px;cursor:pointer">📝 Note</button></div>`;
-      if(noteRak) racksHtml+=`<div style="background:#FEF9C3;border:1px solid #FDE68A;border-radius:6px;padding:6px;font-size:11px;margin-bottom:6px">📌 ${noteRak}</div>`;
-      listTampil.forEach(x=>{ let cls=x.rak_terisi?"terisi":"kosong"; let act=x.code===SELECTED_CODE?" active":""; let det=x.rak_terisi?`<span style="font-size:10px">${x.item_code||""} • ${x.jumlah_qty} pcs</span>`:`<span style="font-size:10px;color:#94a3b8">KOSONG</span>`; racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><b>${x.code}</b>${det}</div>`; });
-      if(totalPgRak>1){
-        racksHtml+=`<div style="display:flex;gap:4px;justify-content:center;margin-top:6px">
-          <button onclick="event.stopPropagation();rackPage['${keyRak}']=Math.max(1,${pg}-1);render()" ${pg<=1?"disabled":""} style="padding:4px 8px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:11px">⬅</button>
-          <span style="font-size:11px;align-self:center">${pg}/${totalPgRak}</span>
-          <button onclick="event.stopPropagation();rackPage['${keyRak}']=Math.min(${totalPgRak},${pg}+1);render()" ${pg>=totalPgRak?"disabled":""} style="padding:4px 8px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:11px">➡</button>
-        </div>`;
-      }
-      racksHtml+=`</div>`;
+                  let racksHtml=`<div class="rack-col"><div class="rack-head">${rack}<span>${RACK_DATA[area][rack].length} slot • ${terisi} terisi</span>${noteRak?`<span onclick="event.stopPropagation();alert('Note ${rack}:\\n'+${JSON.stringify(noteRak)})" title="${noteRak}" style="cursor:pointer;margin-left:4px">📌</span>`:""}<button onclick="event.stopPropagation();simpanNoteRak('${area}','${rack}')" style="margin-left:6px;padding:2px 6px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:11px;cursor:pointer">📝 Note</button></div>`;
+      listTampil.forEach(x=>{ let cls=x.rak_terisi?"terisi":"kosong"; let act=x.code===SELECTED_CODE?" active":""; let det=x.rak_terisi?`<span style="font-size:10px;font-weight:700">${x.item_code||"-"}</span><span style="font-size:10px;color:#475569;display:block;white-space:normal;line-height:1.2">${x.item_description||""}</span><span style="font-size:10px">${x.jumlah_qty} pcs</span>`:`<span style="font-size:10px;color:#94a3b8">KOSONG</span>`; racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><b>${x.code}</b>${det}</div>`; });
       semuaKolom.push({area, html: racksHtml});
     });
   });
