@@ -366,6 +366,7 @@ function render(){
       });
       racksHtml+=`</div>`;
       semuaKolom.push({area, html: racksHtml});  
+          });
   });
   let totalPage = Math.max(1, Math.ceil(semuaKolom.length / gridPageSize));
   if(gridPage > totalPage) gridPage = totalPage;
