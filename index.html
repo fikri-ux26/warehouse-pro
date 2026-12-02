@@ -132,8 +132,10 @@ try{ SLOT_NOTES = JSON.parse(localStorage.getItem("slot_notes")||"{}"); }catch(e
 function simpanNoteSlot(code){
   let baru = prompt("Note untuk "+code+":", SLOT_NOTES[code]||"");
   if(baru===null) return;
-  SLOT_NOTES[code]=baru;
+  baru = baru.trim();
+  if(baru===""){ delete SLOT_NOTES[code]; } else { SLOT_NOTES[code]=baru; }
   localStorage.setItem("slot_notes", JSON.stringify(SLOT_NOTES));
+  localStorage.removeItem("rack_notes");
   render();
 }
   function showLoading(text="Menyimpan..."){const el=document.getElementById("loadingOverlay"); if(el) el.style.display="flex";}
@@ -354,7 +356,7 @@ function render(){
         let desc = x.item_description || (mst ? (mst.item_description||mst.description||"") : "");
         let noteSlot = SLOT_NOTES[x.code]||"";
         let iconNote = noteSlot ? `<span onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" title="${noteSlot.replace(/"/g,'')}" style="cursor:pointer;margin-left:4px">📌</span>` : "";
-        let itemsRak = RACK_ITEMS_MAP[x.code]||[];
+        let noteTampil = noteSlot ? `<div onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" style="margin-top:4px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:10px;padding:3px 6px;border-radius:6px;cursor:pointer">📌 ${noteSlot}</div>` : "";        let itemsRak = RACK_ITEMS_MAP[x.code]||[];
         let det = "";
         if(itemsRak.length>0){
           det = `<span style="font-size:10px">${itemsRak.map(it=>`${it.item_code} • ${it.item_description||""} • ${it.qty} pcs`).join("<br>")}</span>`;
@@ -362,9 +364,7 @@ function render(){
           det = `<span style="font-size:10px">${x.item_code||""}${desc?" • "+desc:""} • ${x.jumlah_qty} pcs</span>`;
         } else {
           det = `<span style="font-size:10px;color:#94a3b8">KOSONG</span>`;
-        }        racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${x.code}</b><span style="display:flex;gap:4px;align-items:center">${iconNote}<button onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" style="padding:2px 5px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:10px;cursor:pointer">📝 Note</button></span></div>${det}</div>`;
-      });
-      racksHtml+=`</div>`;
+        }        racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${x.code}</b><span style="display:flex;gap:4px;align-items:center">${iconNote}<button onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" style="padding:2px 5px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:10px;cursor:pointer">📝 Note</button></span></div>${det}${noteTampil}</div>`;
       semuaKolom.push({area, html: racksHtml});
     });
   });
