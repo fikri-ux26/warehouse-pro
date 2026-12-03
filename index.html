@@ -371,6 +371,7 @@ function onRackChange(){
 }
 function setAreaFilter(a){ ACTIVE_AREA=a; gridPage=1; ["btnAll","btnRM1","btnSmall","btnRM2","btnChem","btnCrit","btnKanopi","btnCont"].forEach(id=> document.getElementById(id).classList.remove("on")); document.getElementById(a===""?"btnAll":a==="RAW MATERIAL"?"btnRM1":a==="SMALL RACK"?"btnSmall":a==="RAW MATERIAL (2)"?"btnRM2":a==="CHEMICAL"?"btnChem":a==="KANOPI"?"btnKanopi":a==="CONTAINER"?"btnCont":"btnCrit").classList.add("on"); render(); }  
   function goBack(){ document.getElementById("loadingOverlay").style.display="none"; document.querySelectorAll("button").forEach(b=>b.disabled=false); showPage('dash'); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+  function formatWIB(t){ if(!t) return ""; return new Date(t).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"}); }
   async function selectSlot(code,area,rack){
   SELECTED_CODE=code; document.getElementById("fArea").value=area;
   let fR=document.getElementById("fRack"); for(let i=0;i<fR.options.length;i++){ if(fR.options[i].value===rack && fR.options[i].getAttribute("data-area")===area){ fR.selectedIndex=i; break; } }
@@ -473,11 +474,10 @@ async function doExport(){
       let items = perRak[x.code] || [];
       let totalQty = items.reduce((s,y)=>s+(y.qty||0),0);
       let desc = items.map(y=>y.item_code+" ("+y.qty+") "+(y.item_description||"")).join(" | ");
-      return {"NO":i+1,"AREA":x.area,"RACK":x.rack,"KODE RAK":x.code,"STATUS":totalQty>0?"TERISI":"KOSONG","JUMLAH QTY":totalQty,"TERISI":totalQty>0?"YA":"","KOSONG":totalQty===0?"YA":"","LAST UPDATE":x.last_update?new Date(x.last_update).toLocaleString("id-ID"):"","ITEM DESCRIPTION":desc,"UPDATED BY":x.updated_by||""};
+      return {"NO":i+1,"AREA":x.area,"RACK":x.rack,"KODE RAK":x.code,"STATUS":totalQty>0?"TERISI":"KOSONG","JUMLAH QTY":totalQty,"TERISI":totalQty>0?"YA":"","KOSONG":totalQty===0?"YA":"","LAST UPDATE":formatWIB(x.last_update),"ITEM DESCRIPTION":desc,"UPDATED BY":x.updated_by||"","NOTE":SLOT_NOTES[x.code]||""};
     });
     let ws1=XLSX.utils.json_to_sheet(data1);
-    ws1['!cols']=[{wch:6},{wch:18},{wch:22},{wch:14},{wch:10},{wch:12},{wch:8},{wch:8},{wch:40},{wch:20},{wch:14}];
-
+ws1['!cols']=[{wch:6},{wch:18},{wch:22},{wch:14},{wch:10},{wch:12},{wch:8},{wch:8},{wch:40},{wch:20},{wch:14},{wch:30}];
     let data2 = allItems.map(x=>({"KODE RAK":x.code,"AREA":(petaRak[x.code]?.area||""),"RACK":(petaRak[x.code]?.rack||""),"ITEM CODE":x.item_code,"ITEM DESCRIPTION":x.item_description||"","UOM":x.uom||"","QTY":x.qty||0}));
     let ws2=XLSX.utils.json_to_sheet(data2.length?data2:[{"KODE RAK":"Belum ada item"}]);
     ws2['!cols']=[{wch:14},{wch:18},{wch:22},{wch:16},{wch:40},{wch:10},{wch:10}];
@@ -499,7 +499,7 @@ async function doExport(){
       if(data.length < 1000) break;
       fromH += 1000;
     }
-    let data4=(hist||[]).map((x,i)=>({"NO":i+1,"WAKTU":x.created_at?new Date(x.created_at).toLocaleString("id-ID"):"","TYPE":x.type,"AREA":x.area,"RACK":x.rack,"KODE RAK":x.code,"ITEM CODE":x.item_code,"QTY":x.qty,"USER":x.username}));
+    let data4=(hist||[]).map((x,i)=>({"NO":i+1,"WAKTU":formatWIB(x.created_at),"TYPE":x.type,"AREA":x.area,"RACK":x.rack,"KODE RAK":x.code,"ITEM CODE":x.item_code,"QTY":x.qty,"USER":x.username}));
     let ws4=XLSX.utils.json_to_sheet(data4.length?data4:[{"WAKTU":"Belum ada history"}]);
     ws4['!cols']=[{wch:6},{wch:20},{wch:8},{wch:18},{wch:22},{wch:14},{wch:16},{wch:10},{wch:14}];
 XLSX.utils.book_append_sheet(wb,ws4,"Riwayat Transaksi");
