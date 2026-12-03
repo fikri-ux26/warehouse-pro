@@ -8,66 +8,79 @@
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#F1F5F9;color:#1E293B;font-size:13px}
+body{margin:0;font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif;background:#F8F9FA;color:#171717;font-size:13px;-webkit-font-smoothing:antialiased}
 button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit}
-.login-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0F172A,#1E40AF 55%,#2563EB);padding:20px}
-.login-card{background:#fff;width:100%;max-width:380px;border-radius:16px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}
-.login-card h1{margin:0;font-size:26px;font-weight:800}
-.login-card label{display:block;text-align:left;font-size:11px;font-weight:700;color:#334155;margin:14px 0 6px}
-.login-card input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #CBD5E1;outline:none;font-size:14px}
-.login-card .btn{width:100%;padding:12px;border:none;border-radius:10px;background:#2563EB;color:#fff;font-weight:800;font-size:15px;margin-top:18px}
-.err-box{display:none;background:#FEE2E2;color:#991B1B;font-size:13px;padding:10px;border-radius:10px;margin-top:12px}
+
+/* LOGIN - gaya Supabase, putih bersih */
+.login-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F8F9FA;padding:20px}
+.login-card{background:#fff;width:100%;max-width:380px;border-radius:8px;padding:28px 24px;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #EDEDED;text-align:left}
+.login-card h1{margin:0;font-size:20px;font-weight:700;text-align:center}
+.login-card p{text-align:center}
+.login-card label{display:block;text-align:left;font-size:12px;font-weight:600;color:#404040;margin:14px 0 6px}
+.login-card input{width:100%;padding:9px 12px;border-radius:6px;border:1px solid #E5E5E5;outline:none;font-size:14px;background:#fff}
+.login-card input:focus{border-color:#171717}
+.login-card .btn{width:100%;padding:10px;border:none;border-radius:6px;background:#171717;color:#fff;font-weight:600;font-size:14px;margin-top:18px}
+.login-card .btn:hover{background:#000}
+.err-box{display:none;background:#FEF2F2;color:#991B1B;font-size:13px;padding:10px;border-radius:6px;margin-top:12px;border:1px solid #FECACA}
+
+/* LAYOUT */
 .layout{display:flex;min-height:100vh}
-.sidebar{width:260px;min-width:260px;background:#fff;border-right:1px solid #E2E8F0;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
-.sidebar h2{margin:0 0 2px;font-size:17px;font-weight:800;color:#0F172A;padding:0 10px}
-.sidebar p{color:#94A3B8;font-size:11px;padding:0 10px;margin:4px 0 16px}
-.nav-btn{width:100%;text-align:left;background:transparent;color:#334155;border:0;padding:10px 12px;border-radius:8px;margin-top:2px;font-weight:600;font-size:13px;display:block}
-.nav-btn small{display:block;color:#94A3B8;font-weight:400;font-size:11px;margin-top:2px}
-.nav-btn.on{background:#2563EB;color:#fff}
-.nav-btn.on small{color:#BFDBFE}
-.user-box{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px;margin-top:16px;font-size:12px}
-.main{flex:1;padding:20px;min-width:0}
-.topbar{display:flex;gap:10px;align-items:center;background:#fff;padding:12px 14px;border-radius:10px;border:1px solid #E2E8F0;flex-wrap:wrap}
-.search-input{flex:1;min-width:200px;padding:10px 14px;border-radius:8px;border:1px solid #CBD5E1;outline:none;font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
-.cards .card{background:#fff;border-radius:10px;padding:14px;border:1px solid #E2E8F0}
-.cards .card small{display:block;color:#64748B;font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
-.cards .card b{font-size:22px}
-.panel{background:#fff;border-radius:10px;padding:18px;margin-top:14px;border:1px solid #E2E8F0;overflow:auto}
-.panel h3{font-size:15px;font-weight:700;margin:0 0 12px;color:#0F172A}
+.sidebar{width:248px;min-width:248px;background:#fff;border-right:1px solid #EDEDED;padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.sidebar h2{margin:0 0 2px;font-size:15px;font-weight:700;color:#171717;padding:0 10px}
+.sidebar p{color:#A3A3A3;font-size:12px;padding:0 10px;margin:4px 0 16px}
+.nav-btn{width:100%;text-align:left;background:transparent;color:#525252;border:0;padding:9px 10px;border-radius:6px;margin-top:2px;font-weight:500;font-size:13px;display:block}
+.nav-btn small{display:block;color:#A3A3A3;font-weight:400;font-size:11px;margin-top:2px}
+.nav-btn:hover{background:#F5F5F5}
+.nav-btn.on{background:#F5F5F5;color:#171717;font-weight:600}
+.nav-btn.on small{color:#737373}
+.user-box{background:#F8F9FA;border:1px solid #EDEDED;border-radius:8px;padding:12px;margin-top:16px;font-size:12px}
+.main{flex:1;padding:24px;min-width:0;max-width:1200px;margin:0 auto;width:100%}
+.topbar{display:flex;gap:10px;align-items:center;background:#fff;padding:12px 14px;border-radius:8px;border:1px solid #EDEDED;flex-wrap:wrap;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.search-input{flex:1;min-width:200px;padding:9px 12px;border-radius:6px;border:1px solid #E5E5E5;outline:none;font-size:13px;background:#F8F9FA}
+.search-input:focus{background:#fff;border-color:#171717}
+
+/* CARDS - kayak STATUS di Supabase */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.cards .card{background:#fff;border-radius:8px;padding:16px;border:1px solid #EDEDED;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.cards .card small{display:block;color:#737373;font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.cards .card b{font-size:24px;font-weight:700;color:#171717}
+.panel{background:#fff;border-radius:8px;padding:20px;margin-top:14px;border:1px solid #EDEDED;overflow:auto;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.panel h3{font-size:14px;font-weight:700;margin:0 0 12px;color:#171717}
 .row{display:flex;gap:12px;flex-wrap:wrap}
 .col{flex:1;min-width:160px}
-.col label{display:block;font-size:11px;font-weight:700;color:#64748B;margin-bottom:5px;text-transform:uppercase}
-.col input,.col select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #CBD5E1;outline:none;font-size:13px}
-.btn-in{background:#16A34A;color:#fff;border:0;padding:11px 20px;border-radius:8px;font-weight:700}
-.btn-out{background:#DC2626;color:#fff;border:0;padding:11px 20px;border-radius:8px;font-weight:700}
-.filter-btn{padding:8px 14px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-weight:600;font-size:12px;color:#334155}
-.filter-btn.on{background:#2563EB;color:#fff;border-color:#2563EB}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-thead th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#64748B;font-weight:700;text-align:left;padding:10px;border-bottom:1px solid #E2E8F0;background:#F8FAFC}
-td{padding:12px 10px;border-bottom:1px solid #F1F5F9;vertical-align:middle}
-.badge-in,.badge-out{padding:4px 14px;border-radius:999px;font-weight:700;font-size:11px}
-.badge-in{background:#16A34A;color:#fff}
-.badge-out{background:#DC2626;color:#fff}
+.col label{display:block;font-size:11px;font-weight:600;color:#737373;margin-bottom:5px;text-transform:uppercase}
+.col input,.col select{width:100%;padding:9px 12px;border-radius:6px;border:1px solid #E5E5E5;outline:none;font-size:13px;background:#fff}
+.col input:focus,.col select:focus{border-color:#171717}
+.btn-in{background:#171717;color:#fff;border:0;padding:10px 18px;border-radius:6px;font-weight:600}
+.btn-out{background:#fff;color:#171717;border:1px solid #E5E5E5;padding:10px 18px;border-radius:6px;font-weight:600}
+.filter-btn{padding:7px 12px;border-radius:6px;border:1px solid #E5E5E5;background:#fff;font-weight:500;font-size:12px;color:#525252}
+.filter-btn:hover{background:#F5F5F5}
+.filter-btn.on{background:#171717;color:#fff;border-color:#171717}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#737373;font-weight:600;text-align:left;padding:10px;border-bottom:1px solid #EDEDED;background:#F8F9FA}
+td{padding:12px 10px;border-bottom:1px solid #F5F5F5;vertical-align:middle}
+.badge-in,.badge-out{padding:3px 10px;border-radius:999px;font-weight:600;font-size:11px;border:1px solid #E5E5E5}
+.badge-in{background:#F0FDF4;color:#15803D;border-color:#BBF7D0}
+.badge-out{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}
 .grid-scroll{overflow-x:auto;padding-bottom:8px}
 .grid-row{display:flex;gap:12px;align-items:flex-start}
-.rack-col{min-width:150px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px}
-.rack-head{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:700;padding-bottom:8px;border-bottom:1px solid #E2E8F0}
-.rack-head span{font-weight:600;color:#64748B;font-size:10px}
-.slot{margin-top:8px;padding:10px;border-radius:8px;font-size:12px;cursor:pointer;border:1px solid #E2E8F0;background:#fff}
+.rack-col{min-width:150px;background:#fff;border:1px solid #EDEDED;border-radius:8px;padding:10px}
+.rack-head{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:700;padding-bottom:8px;border-bottom:1px solid #EDEDED}
+.rack-head span{font-weight:500;color:#A3A3A3;font-size:10px}
+.slot{margin-top:8px;padding:10px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid #EDEDED;background:#fff}
+.slot:hover{border-color:#A3A3A3}
 .slot.terisi{background:#F0FDF4;border-color:#BBF7D0}
 .slot.kosong{background:#fff}
-.slot.active{outline:2px solid #2563EB}
+.slot.active{outline:2px solid #171717}
 .slot b{display:block;font-size:13px}
 @media(max-width:800px){
   .layout{flex-direction:column}
-  .sidebar{width:100%;min-width:0;height:auto;position:static;border-right:0;border-bottom:1px solid #E2E8F0}
+  .sidebar{width:100%;min-width:0;height:auto;position:static;border-right:0;border-bottom:1px solid #EDEDED}
   .cards{grid-template-columns:1fr 1fr}
   .main{padding:12px}
 }
-</style>
-<div id="loadingOverlay"><div class="spinner"></div><div style="color:white;margin-top:10px;">Memproses...</div></div>
+</style><div id="loadingOverlay"><div class="spinner"></div><div style="color:white;margin-top:10px;">Memproses...</div></div>
 <style>
 #loadingOverlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:9999;flex-direction:column;align-items:center;justify-content:center}
 .spinner{width:50px;height:50px;border:5px solid #ddd;border-top:5px solid #25D366;border-radius:50%;animation:putar 0.8s linear infinite}
