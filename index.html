@@ -138,6 +138,7 @@ td{padding:12px 10px;border-bottom:1px solid #F5F5F5;vertical-align:middle}
 <div id="page-dash">
 <div class="cards"><div class="card"><small>Total Rak</small><b id="cTotalAll">0</b></div><div class="card"><small>Terisi</small><b id="cTerisi" style="color:#16a34a">0</b></div><div class="card"><small>Kosong</small><b id="cKosong" style="color:#ea580c">0</b></div><div class="card"><small>Total Qty</small><b id="cQty" style="color:#2563eb">0</b></div></div>
 <div class="panel">
+  <button onclick="goBack()" style="padding:8px 14px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-weight:700;margin-bottom:10px">⬅ Kembali ke Dashboard</button>
 <h3 style="margin:0 0 12px">Form IN / OUT - Klik kotak di bawah langsung keisi</h3>
 <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:12px"><span><b>Rak Dipilih:</b> <span id="infoRack">-</span></span><span><b>Terisi:</b> <span id="infoTerisi">0</span></span><span><b>Kosong:</b> <span id="infoKosong">0</span></span><span><b>Qty:</b> <span id="infoQty">0</span></span></div>
 <div class="row"><div class="col"><label>AREA</label><select id="fArea"></select></div><div class="col"><label>RACK</label><select id="fRack"></select></div><div class="col"><label>KODE RAK</label><select id="fCode"></select></div><div class="col"><label>QTY</label><input id="fQty" type="number" value="1" min="1"></div></div>
@@ -240,6 +241,7 @@ async function loadHistory(){
   tb.innerHTML=data.map(t=>`<tr><td>${new Date(t.created_at).toLocaleString("id-ID")}</td><td><span class="${t.type==="IN"?"badge-in":"badge-out"}">${t.type}</span></td><td><b>${t.code||""}</b> • ${t.rack||""}</td><td>${t.item_code||""}</td><td>${t.qty}</td><td>${t.username||""}</td></tr>`).join("");
 }
 async function doIn(){
+    showLoading();
   if(CURRENT_USER.role==="VIEWER") return alert("Viewer tidak bisa IN/OUT");
   let code=document.getElementById("fCode").value, qty=parseInt(document.getElementById("fQty").value||"0");
   let itemCode=document.getElementById("fItem").value.trim().toUpperCase();
@@ -253,7 +255,7 @@ async function doIn(){
   await supabaseClient.from("racks").update({jumlah_qty:total,rak_terisi:true,rak_kosong:false,last_update:new Date().toISOString(),updated_by:CURRENT_USER.username}).eq("code",code);
   await supabaseClient.from("transactions").insert({area:slot.area,rack:slot.rack,code,item_code:itemCode,qty,type:"IN",username:CURRENT_USER.username});
   document.getElementById("msg").textContent="Berhasil IN "+qty+" "+itemCode+" ke "+code;
-  loadAllData(); loadRackItems(code);
+loadAllData(); loadRackItems(code); hideLoading();
 }
 // MASTER - CUMA ADMIN - BARU
 // MASTER - CUMA ADMIN - BARU
@@ -367,7 +369,9 @@ function onRackChange(){
   document.getElementById("infoKosong").textContent=list.filter(x=>x.rak_kosong).length;
   document.getElementById("infoQty").textContent=list.reduce((s,x)=>s+(x.jumlah_qty||0),0);
 }
-function setAreaFilter(a){ ACTIVE_AREA=a; gridPage=1; ["btnAll","btnRM1","btnSmall","btnRM2","btnChem","btnCrit","btnKanopi","btnCont"].forEach(id=> document.getElementById(id).classList.remove("on")); document.getElementById(a===""?"btnAll":a==="RAW MATERIAL"?"btnRM1":a==="SMALL RACK"?"btnSmall":a==="RAW MATERIAL (2)"?"btnRM2":a==="CHEMICAL"?"btnChem":a==="KANOPI"?"btnKanopi":a==="CONTAINER"?"btnCont":"btnCrit").classList.add("on"); render(); }  async function selectSlot(code,area,rack){
+function setAreaFilter(a){ ACTIVE_AREA=a; gridPage=1; ["btnAll","btnRM1","btnSmall","btnRM2","btnChem","btnCrit","btnKanopi","btnCont"].forEach(id=> document.getElementById(id).classList.remove("on")); document.getElementById(a===""?"btnAll":a==="RAW MATERIAL"?"btnRM1":a==="SMALL RACK"?"btnSmall":a==="RAW MATERIAL (2)"?"btnRM2":a==="CHEMICAL"?"btnChem":a==="KANOPI"?"btnKanopi":a==="CONTAINER"?"btnCont":"btnCrit").classList.add("on"); render(); }  
+  function goBack(){ document.getElementById("loadingOverlay").style.display="none"; document.querySelectorAll("button").forEach(b=>b.disabled=false); showPage('dash'); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+  async function selectSlot(code,area,rack){
   SELECTED_CODE=code; document.getElementById("fArea").value=area;
   let fR=document.getElementById("fRack"); for(let i=0;i<fR.options.length;i++){ if(fR.options[i].value===rack && fR.options[i].getAttribute("data-area")===area){ fR.selectedIndex=i; break; } }
   onRackChange(); document.getElementById("fCode").value=code; onRackChange(); showPage("dash"); render();
