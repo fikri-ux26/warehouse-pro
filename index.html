@@ -244,12 +244,12 @@ async function loadHistory(){
 }
 async function doIn(){
     showLoading();
-  if(CURRENT_USER.role==="VIEWER") return alert("Viewer tidak bisa IN/OUT");
+if(CURRENT_USER.role==="VIEWER"){ hideLoading(); return alert("Viewer tidak bisa IN/OUT"); }
   let code=document.getElementById("fCode").value, qty=parseInt(document.getElementById("fQty").value||"0");
   let itemCode=document.getElementById("fItem").value.trim().toUpperCase();
-  if(!code||!qty||!itemCode) return alert("Lengkapi Kode, Item & Qty");
+if(!code||!qty||!itemCode){ hideLoading(); return alert("Lengkapi Kode, Item & Qty"); }
   let {data:slot}=await supabaseClient.from("racks").select("*").eq("code",code).single();
-  if(!slot) return alert("Kode rak tidak ditemukan");
+if(!slot){ hideLoading(); return alert("Kode rak tidak ditemukan"); }
   let {data:ada}=await supabaseClient.from("rack_items").select("*").eq("code",code).eq("item_code",itemCode).maybeSingle();
   if(ada){ await supabaseClient.from("rack_items").update({qty:(ada.qty||0)+qty}).eq("id",ada.id); } else { await supabaseClient.from("rack_items").insert({code,item_code:itemCode,item_description:document.getElementById("fDesc").value,uom:document.getElementById("fUom").value,qty}); }
   let {data:allItems}=await supabaseClient.from("rack_items").select("qty").eq("code",code);
@@ -351,7 +351,7 @@ async function doOut(){
   await supabaseClient.from("racks").update({jumlah_qty:total,rak_terisi:total>0,rak_kosong:total===0,last_update:new Date().toISOString(),updated_by:CURRENT_USER.username}).eq("code",code);
   await supabaseClient.from("transactions").insert({area:slot.area,rack:slot.rack,code,item_code:itemCode,qty,type:"OUT",username:CURRENT_USER.username});
   document.getElementById("msg").textContent="Berhasil OUT "+qty+" "+itemCode+" dari "+code;
-loadAllData(); loadRackItems(code); hideLoading();
+hideLoading(); loadAllData(); loadRackItems(code);
 }
 function getAllSlots(){let a=[]; for(let x in RACK_DATA) for(let r in RACK_DATA[x]) RACK_DATA[x][r].forEach(v=>a.push(v)); return a;}
 function initDropdowns(){
