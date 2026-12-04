@@ -206,8 +206,9 @@ async function doLogin(){
     CURRENT_USER={username:data.username,role:(data.role||"VIEWER").toUpperCase()};
     document.getElementById("loginPage").style.display="none";
     document.getElementById("dashPage").style.display="block";
-    document.getElementById("userPill").textContent=CURRENT_USER.username+" • "+CURRENT_USER.role;
-    await loadAllData(); checkMasterBox(); subscribeRealtime(); loadHistory();
+        document.getElementById("userPill").textContent=CURRENT_USER.username+" • "+CURRENT_USER.role;
+    checkMasterBox(); subscribeRealtime(); loadHistory();
+    loadAllData();
   }catch(e){ showErr("Login gagal: "+e.message); }finally{ hideLoading(); }
 }
 function showErr(m){let e=document.getElementById("lgErr"); e.textContent=m; e.style.display="block";}
