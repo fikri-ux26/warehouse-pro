@@ -161,7 +161,7 @@ td{padding:12px 10px;border-bottom:1px solid #F5F5F5;vertical-align:middle}
 <div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px"><div id="rackItemsBox"><p style="color:#888;font-size:13px">Klik rak dulu untuk liat item di dalamnya</p></div></div>
 </div>
 <div class="panel">
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="filter-btn on" id="btnAll" onclick="setAreaFilter('')">Semua</button><button class="filter-btn" id="btnRM1" onclick="setAreaFilter('RAW MATERIAL')">RAW MATERIAL (1.777)</button><button class="filter-btn" id="btnSmall" onclick="setAreaFilter('SMALL RACK')">SMALL RACK (42)</button><button class="filter-btn" id="btnRM2" onclick="setAreaFilter('RAW MATERIAL (2)')">RAW MATERIAL (2) (1.185)</button><button class="filter-btn" id="btnChem" onclick="setAreaFilter('CHEMICAL')">CHEMICAL</button><button class="filter-btn" id="btnCrit" onclick="setAreaFilter('CRITICAL')">CRITICAL</button><button class="filter-btn" id="btnKanopi" onclick="setAreaFilter('KANOPI')">KANOPI</button><button class="filter-btn" id="btnCont" onclick="setAreaFilter('CONTAINER')">CONTAINER</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="filter-btn on" id="btnAll" onclick="setAreaFilter('')">Semua</button><button class="filter-btn" id="btnTerisiOnly" onclick="toggleTerisiOnly()">✅ Yang Terisi Aja</button><button class="filter-btn" id="btnRM1" onclick="setAreaFilter('RAW MATERIAL')">RAW MATERIAL (1.777)</button><button class="filter-btn" id="btnSmall" onclick="setAreaFilter('SMALL RACK')">SMALL RACK (42)</button><button class="filter-btn" id="btnRM2" onclick="setAreaFilter('RAW MATERIAL (2)')">RAW MATERIAL (2) (1.185)</button><button class="filter-btn" id="btnChem" onclick="setAreaFilter('CHEMICAL')">CHEMICAL</button><button class="filter-btn" id="btnCrit" onclick="setAreaFilter('CRITICAL')">CRITICAL</button><button class="filter-btn" id="btnKanopi" onclick="setAreaFilter('KANOPI')">KANOPI</button><button class="filter-btn" id="btnCont" onclick="setAreaFilter('CONTAINER')">CONTAINER</button></div>
 <div id="gridContainer"></div><div id="footCount" style="font-size:12px;color:#888;text-align:center;margin-top:8px"></div>
 </div>
 </div>
@@ -173,6 +173,8 @@ const SUPABASE_URL = "https://scubdphdxcwwhtimchoq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ep7431Nv5EwHUpxCswGlXw_Hb2IhIA2";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let CURRENT_USER=null, RACK_DATA={}, ITEM_MASTER=[], ACTIVE_AREA="", SELECTED_CODE="", GLOBAL_Q="";
+  let SHOW_TERISI_ONLY=false;
+function toggleTerisiOnly(){ SHOW_TERISI_ONLY=!SHOW_TERISI_ONLY; document.getElementById("btnTerisiOnly").classList.toggle("on",SHOW_TERISI_ONLY); document.getElementById("btnTerisiOnly").textContent=SHOW_TERISI_ONLY?"☑️ Semua Rak":"✅ Yang Terisi Aja"; gridPage=1; render(); }
 let gridPage = 1; let gridPageSize = 20;
 let rackPage = {}; // nyimpen halaman per rak, contoh: {"RAW MATERIAL|Rack A": 1}
   let RACK_ITEMS_MAP = {};
@@ -255,7 +257,7 @@ async function doIn(){
   await supabaseClient.from("racks").update({jumlah_qty:total,rak_terisi:true,rak_kosong:false,last_update:new Date().toISOString(),updated_by:CURRENT_USER.username}).eq("code",code);
   await supabaseClient.from("transactions").insert({area:slot.area,rack:slot.rack,code,item_code:itemCode,qty,type:"IN",username:CURRENT_USER.username});
   document.getElementById("msg").textContent="Berhasil IN "+qty+" "+itemCode+" ke "+code;
-loadAllData(); loadRackItems(code); hideLoading();
+hideLoading(); loadAllData(); loadRackItems(code);
 }
 // MASTER - CUMA ADMIN - BARU
 // MASTER - CUMA ADMIN - BARU
@@ -336,7 +338,7 @@ async function doOut(){
   showLoading();
   let code=document.getElementById("fCode").value, qty=parseInt(document.getElementById("fQty").value||"0");
   let itemCode=document.getElementById("fItem").value.trim().toUpperCase();
-  if(!code||!qty||!itemCode) return alert("Isi Kode Rak, Item Code & Qty dulu - biar ketauan barang mana yang dikeluarin");
+  if(!code||!qty||!itemCode){ hideLoading(); return alert("Lengkapi..."); }("Isi Kode Rak, Item Code & Qty dulu - biar ketauan barang mana yang dikeluarin");
   let {data:slot}=await supabaseClient.from("racks").select("*").eq("code",code).single();
   if(!slot) return alert("Kode rak tidak ditemukan");
   let {data:item}=await supabaseClient.from("rack_items").select("*").eq("code",code).eq("item_code",itemCode).maybeSingle();
@@ -394,6 +396,7 @@ let order=["RAW MATERIAL","SMALL RACK","RAW MATERIAL (2)","CHEMICAL","CRITICAL",
     racks.forEach(rack=>{
       let list=[...(RACK_DATA[area][rack]||[])].sort((a,b)=>a.code.localeCompare(b.code));
       if(GLOBAL_Q) list=list.filter(x=> x.code.toLowerCase().includes(GLOBAL_Q) || (x.item_code||"").toLowerCase().includes(GLOBAL_Q) || (x.item_description||"").toLowerCase().includes(GLOBAL_Q));
+      if(SHOW_TERISI_ONLY) list=list.filter(x=>x.rak_terisi);
       if(list.length===0) return;
       let terisi=(RACK_DATA[area][rack]||[]).filter(x=>x.rak_terisi).length;
       let listTampil = list.slice(0, 250);
