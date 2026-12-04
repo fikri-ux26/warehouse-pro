@@ -238,7 +238,7 @@ function subscribeRealtime(){
 async function loadHistory(){
   let {data}=await supabaseClient.from("transactions").select("*").order("created_at",{ascending:false}).limit(20);
   let tb=document.getElementById("histBody"); if(!data||data.length===0){ tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:#888">Belum ada transaksi</td></tr>`; return; }
-  tb.innerHTML=data.map(t=>`<tr><td>${new Date(t.created_at).toLocaleString("id-ID")}</td><td><span class="${t.type==="IN"?"badge-in":"badge-out"}">${t.type}</span></td><td><b>${t.code||""}</b> • ${t.rack||""}</td><td>${t.item_code||""}</td><td>${t.qty}</td><td>${t.username||""}</td></tr>`).join("");
+  tb.innerHTML=data.map(t=>`<tr><td>${formatWIB(t.created_at)}</td><td><span class="${t.type==="IN"?"badge-in":"badge-out"}">${t.type}</span></td><td><b>${t.code||""}</b> • ${t.rack||""}</td><td>${t.item_code||""}</td><td>${t.qty}</td><td>${t.username||""}</td></tr>`).join("");
 }
 async function doIn(){
     showLoading();
@@ -333,6 +333,7 @@ async function hapusItemRak(id, code, itemCode){
 async function hapusRackItem(id, code, itemCode){ return hapusItemRak(id, code, itemCode); }
 async function doOut(){
   if(CURRENT_USER.role==="VIEWER") return alert("Viewer tidak bisa IN/OUT");
+  showLoading();
   let code=document.getElementById("fCode").value, qty=parseInt(document.getElementById("fQty").value||"0");
   let itemCode=document.getElementById("fItem").value.trim().toUpperCase();
   if(!code||!qty||!itemCode) return alert("Isi Kode Rak, Item Code & Qty dulu - biar ketauan barang mana yang dikeluarin");
@@ -348,7 +349,7 @@ async function doOut(){
   await supabaseClient.from("racks").update({jumlah_qty:total,rak_terisi:total>0,rak_kosong:total===0,last_update:new Date().toISOString(),updated_by:CURRENT_USER.username}).eq("code",code);
   await supabaseClient.from("transactions").insert({area:slot.area,rack:slot.rack,code,item_code:itemCode,qty,type:"OUT",username:CURRENT_USER.username});
   document.getElementById("msg").textContent="Berhasil OUT "+qty+" "+itemCode+" dari "+code;
-  loadAllData(); loadRackItems(code);
+loadAllData(); loadRackItems(code); hideLoading();
 }
 function getAllSlots(){let a=[]; for(let x in RACK_DATA) for(let r in RACK_DATA[x]) RACK_DATA[x][r].forEach(v=>a.push(v)); return a;}
 function initDropdowns(){
