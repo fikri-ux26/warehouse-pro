@@ -118,6 +118,7 @@ td{padding:12px 10px;border-bottom:1px solid #F5F5F5;vertical-align:middle}
   <button class="nav-btn" onclick="setAreaFilter('CRITICAL')">⚠️ CRITICAL</button>
   <button class="nav-btn" onclick="setAreaFilter('KANOPI')">🏗️ KANOPI</button>
 <button class="nav-btn" onclick="setAreaFilter('CONTAINER')">📦 CONTAINER</button>
+  <button class="nav-btn" onclick="setAreaFilter('')">⬜ Semua</button>
 
   <!-- BAWAH - kayak Add a backup email -->
   <div style="margin-top:auto;background:#F8F9FA;border:1px solid #EDEDED;border-radius:8px;padding:12px;margin-top:18px">
@@ -161,9 +162,20 @@ td{padding:12px 10px;border-bottom:1px solid #F5F5F5;vertical-align:middle}
 <div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px"><div id="rackItemsBox"><p style="color:#888;font-size:13px">Klik rak dulu untuk liat item di dalamnya</p></div></div>
 </div>
 <div class="panel">
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="filter-btn on" id="btnAll" onclick="setAreaFilter('')">Semua</button><button class="filter-btn" id="btnTerisiOnly" onclick="toggleTerisiOnly()">✅ Yang Terisi Aja</button><button class="filter-btn" id="btnRM1" onclick="setAreaFilter('RAW MATERIAL')">RAW MATERIAL (1.777)</button><button class="filter-btn" id="btnSmall" onclick="setAreaFilter('SMALL RACK')">SMALL RACK (42)</button><button class="filter-btn" id="btnRM2" onclick="setAreaFilter('RAW MATERIAL (2)')">RAW MATERIAL (2) (1.185)</button><button class="filter-btn" id="btnChem" onclick="setAreaFilter('CHEMICAL')">CHEMICAL</button><button class="filter-btn" id="btnCrit" onclick="setAreaFilter('CRITICAL')">CRITICAL</button><button class="filter-btn" id="btnKanopi" onclick="setAreaFilter('KANOPI')">KANOPI</button><button class="filter-btn" id="btnCont" onclick="setAreaFilter('CONTAINER')">CONTAINER</button></div>
-<div id="gridContainer"></div><div id="footCount" style="font-size:12px;color:#888;text-align:center;margin-top:8px"></div>
-</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="filter-btn on" id="btnAll" onclick="setAreaFilter('')"></button><button class="filter-btn" id="btnTerisiOnly" onclick="toggleTerisiOnly()">✅ Yang Terisi Aja</button><button class="filter-btn" id="btnRM1" onclick="setAreaFilter('RAW MATERIAL')">RAW MATERIAL (1.777)</button><button class="filter-btn" id="btnSmall" onclick="setAreaFilter('SMALL RACK')">SMALL RACK (42)</button><button class="filter-btn" id="btnRM2" onclick="setAreaFilter('RAW MATERIAL (2)')">RAW MATERIAL (2) (1.185)</button><button class="filter-btn" id="btnChem" onclick="setAreaFilter('CHEMICAL')">CHEMICAL</button><button class="filter-btn" id="btnCrit" onclick="setAreaFilter('CRITICAL')">CRITICAL</button><button class="filter-btn" id="btnKanopi" onclick="setAreaFilter('KANOPI')">KANOPI</button><button class="filter-btn" id="btnCont" onclick="setAreaFilter('CONTAINER')">CONTAINER</button></div>
+<div style="background:#fff;border:1px solid #EDEDED;border-radius:12px;overflow:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff;color:#000">
+<thead><tr style="background:#171717;color:#fff;text-align:left">
+<th style="padding:10px">ITEM CODE</th>
+<th style="padding:10px">DESCRIPTION</th>
+<th style="padding:10px">QTY</th>
+<th style="padding:10px">UOM</th>
+<th style="padding:10px">USER</th>
+<th style="padding:10px">RAK</th>
+</tr></thead>
+<tbody id="gridContainer"></tbody>
+</table>
+</div><div id="footCount"</div>
 </div>
 <div id="page-search" style="display:none"><div class="panel"><h3>🔍 Hasil Search</h3><p style="font-size:13px;color:#64748b">Ketik di search atas. Bisa cari kode rak, item code, atau deskripsi.</p><div id="searchResult"></div></div></div>
 <div id="page-history" style="display:none"><div class="panel"><h3>🕒 History Terakhir - 20 Transaksi Terakhir</h3><p style="font-size:12px;color:#64748b">Update otomatis kalau ada yang IN / OUT dari HP lain.</p><table><thead><tr><th>Waktu</th><th>Type</th><th>Kode Rak</th><th>Item</th><th>Qty</th><th>User</th></tr></thead><tbody id="histBody"><tr><td colspan="6" style="text-align:center;color:#888">Belum ada transaksi</td></tr></tbody></table></div></div>
@@ -389,54 +401,35 @@ function render(){
   document.getElementById("cTerisi").textContent=all.filter(x=>x.rak_terisi).length;
   document.getElementById("cKosong").textContent=all.filter(x=>x.rak_kosong).length;
   document.getElementById("cQty").textContent=all.reduce((s,x)=>s+(x.jumlah_qty||0),0);
-  let semuaKolom = [];
-let order=["RAW MATERIAL","SMALL RACK","RAW MATERIAL (2)","CHEMICAL","CRITICAL","KANOPI","CONTAINER"];  let areas=ACTIVE_AREA?[ACTIVE_AREA]:Object.keys(RACK_DATA);
+
+  let html="";
+  let order=["RAW MATERIAL","SMALL RACK","RAW MATERIAL (2)","CHEMICAL","CRITICAL","KANOPI","CONTAINER"];
+  let areas=ACTIVE_AREA?[ACTIVE_AREA]:Object.keys(RACK_DATA);
   areas.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+
   areas.forEach(area=>{
     let racks=Object.keys(RACK_DATA[area]||{}).sort();
     racks.forEach(rack=>{
       let list=[...(RACK_DATA[area][rack]||[])].sort((a,b)=>a.code.localeCompare(b.code));
       if(GLOBAL_Q) list=list.filter(x=> x.code.toLowerCase().includes(GLOBAL_Q) || (x.item_code||"").toLowerCase().includes(GLOBAL_Q) || (x.item_description||"").toLowerCase().includes(GLOBAL_Q));
       if(SHOW_TERISI_ONLY) list=list.filter(x=>x.rak_terisi);
-      if(list.length===0) return;
-      let terisi=(RACK_DATA[area][rack]||[]).filter(x=>x.rak_terisi).length;
-      let listTampil = list.slice(0, 250);
-            let racksHtml=`<div class="rack-col"><div class="rack-head">${rack}<span>${RACK_DATA[area][rack].length} slot • ${terisi} terisi</span></div>`;
-      listTampil.forEach(x=>{
-        let cls=x.rak_terisi?"terisi":"kosong";
-        let act=x.code===SELECTED_CODE?" active":"";
-        let mst = ITEM_MASTER.find(m=>(m.item_code||m.code)===x.item_code) || ITEM_MASTER.find(m=>(m.item_code_lama||"")===x.item_code);
-        let desc = x.item_description || (mst ? (mst.item_description||mst.description||"") : "");
-        let noteSlot = SLOT_NOTES[x.code]||"";
-        let iconNote = noteSlot ? `<span onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" title="${noteSlot.replace(/"/g,'')}" style="cursor:pointer;margin-left:4px">📌</span>` : "";
-        let noteTampil = noteSlot ? `<div onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" style="margin-top:4px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:10px;padding:3px 6px;border-radius:6px;cursor:pointer">📌 ${noteSlot}</div>` : "";        let itemsRak = RACK_ITEMS_MAP[x.code]||[];
-        let det = "";
-        if(itemsRak.length>0){
-          det = `<span style="font-size:10px">${itemsRak.map(it=>`${it.item_code} • ${it.item_description||""} • ${it.qty} pcs`).join("<br>")}</span>`;
-        } else if(x.rak_terisi){
-          det = `<span style="font-size:10px">${x.item_code||""}${desc?" • "+desc:""} • ${x.jumlah_qty} pcs</span>`;
+
+      list.forEach(x=>{
+        let itemsRak = RACK_ITEMS_MAP[x.code]||[];
+        if(itemsRak.length===0){
+          html+=`<tr onclick="selectSlot('${x.code}','${area}','${rack}')" style="cursor:pointer"><td style="padding:10px;border:1px solid #EDEDED;color:#999">-</td><td style="padding:10px;border:1px solid #EDEDED;color:#999">Rak Kosong</td><td style="padding:10px;border:1px solid #EDEDED">0</td><td style="padding:10px;border:1px solid #EDEDED">-</td><td style="padding:10px;border:1px solid #EDEDED">-</td><td style="padding:10px;border:1px solid #EDEDED;font-weight:700">${x.code}</td></tr>`;
         } else {
-          det = `<span style="font-size:10px;color:#94a3b8">KOSONG</span>`;
-        }
-        racksHtml+=`<div class="slot ${cls}${act}" onclick="selectSlot('${x.code}','${area}','${rack}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${x.code}</b><span style="display:flex;gap:4px;align-items:center">${iconNote}<button onclick="event.stopPropagation();simpanNoteSlot('${x.code}')" style="padding:2px 5px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;font-size:10px;cursor:pointer">📝 Note</button></span></div>${det}${noteTampil}</div>`;
-      });
-      racksHtml+=`</div>`;
-      semuaKolom.push({area, html: racksHtml});  
+          itemsRak.forEach(it=>{
+            let m = ITEM_MASTER.find(m=>m.item_code===it.item_code) || {};
+            html+=`<tr onclick="selectSlot('${x.code}','${area}','${rack}')" style="cursor:pointer"><td style="padding:10px;border:1px solid #EDEDED;font-weight:700">${it.item_code}</td><td style="padding:10px;border:1px solid #EDEDED">${it.item_description || m.item_description || '-'}</td><td style="padding:10px;border:1px solid #EDEDED;font-weight:700">${it.qty}</td><td style="padding:10px;border:1px solid #EDEDED">${it.uom || m.uom || 'PCE'}</td><td style="padding:10px;border:1px solid #EDEDED">${x.updated_by || '-'}</td><td style="padding:10px;border:1px solid #EDEDED;font-weight:700">${x.code}</td></tr>`;
           });
+        }
+      });
+    });
   });
-  let totalPage = Math.max(1, Math.ceil(semuaKolom.length / gridPageSize));
-  if(gridPage > totalPage) gridPage = totalPage;
-  let mulai = (gridPage-1)*gridPageSize;
-  let tampil = semuaKolom.slice(mulai, mulai+gridPageSize);
-  let html = "";
-  let perArea = {};
-  tampil.forEach(k=>{ if(!perArea[k.area]) perArea[k.area]=[]; perArea[k.area].push(k.html); });
-  for(let area in perArea){
-    html+=`<div style="margin-top:18px"><b>${area}</b><div class="grid-scroll" style="margin-top:8px"><div class="grid-row">${perArea[area].join("")}</div></div></div>`;
-  }
-  html+=`<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px"><button onclick="gridPage--;render()" ${gridPage<=1?"disabled":""} style="padding:8px 14px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-weight:700">⬅ Sebelumnya</button><span style="font-size:13px;font-weight:700">Halaman ${gridPage} / ${totalPage} • Total ${semuaKolom.length} Rak</span><button onclick="gridPage++;render()" ${gridPage>=totalPage?"disabled":""} style="padding:8px 14px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-weight:700">Berikutnya ➡</button></div>`;
-  document.getElementById("gridContainer").innerHTML=html||`<p style="text-align:center;color:#888">Tidak ada hasil</p>`;
-  document.getElementById("footCount").textContent=`Menampilkan 20 rak per halaman • Total ${all.length} slot`;
+
+  document.getElementById("gridContainer").innerHTML=html || '<tr><td colspan="6" style="padding:20px;text-align:center">Tidak ada data</td></tr>';
+  document.getElementById("footCount").textContent=`Menampilkan ${all.length} slot • Tabel hitam-putih`;
 }
 async function renderSearch(){
   let el=document.getElementById("searchResult"); if(!GLOBAL_Q){ el.innerHTML=`<p style="color:#888">Ketik di search atas untuk cari...</p>`; return; }
