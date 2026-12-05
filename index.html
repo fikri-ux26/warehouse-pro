@@ -166,7 +166,7 @@ td{padding:12px 10px;border-bottom:1px solid #F5F5F5;vertical-align:middle}
 </div>
 </div>
 <div id="page-search" style="display:none"><div class="panel"><h3>🔍 Hasil Search</h3><p style="font-size:13px;color:#64748b">Ketik di search atas. Bisa cari kode rak, item code, atau deskripsi.</p><div id="searchResult"></div></div></div>
-<div id="page-history" style="display:none"><div class="panel"><h3>🕒 History Terakhir - 20 Transaksi Terakhir</h3><p style="font-size:12px;color:#64748b">Update otomatis kalau ada yang IN / OUT dari HP lain.</p><table><thead><tr><th>Waktu</th><th>Type</th><th>Kode Rak</th><th>Item</th><th>Qty</th><th>User</th></tr></thead><tbody id="histBody"><tr><td colspan="6" style="text-align:center;color:#888">Belum ada transaksi</td></tr></tbody></table></div></div>
+<div id="page-history" style="display:none"><div class="panel"><h3>🕒 History Terakhir - 20 Transaksi Terakhir</h3><p style="font-size:12px;color:#64748b">Update otomatis kalau ada yang IN / OUT dari HP lain.</p><table><thead><tr><th>Waktu</th><th>Type</th><th>Kode Rak</th><th>Item</th><th>Qty</th><th>User</th><th>Aksi</th></tr></thead><tbody id="histBody"><tr><td colspan="7" style="text-align:center;color:#888">Belum ada transaksi</td></tr></tbody></table></div></div>
 </div></div></div>
 <script>
 const SUPABASE_URL = "https://scubdphdxcwwhtimchoq.supabase.co";
@@ -239,10 +239,38 @@ function subscribeRealtime(){
   supabaseClient.channel("trx-live").on("postgres_changes",{event:"*",schema:"public",table:"transactions"},()=>{ loadHistory(); }).subscribe();
 }
 async function loadHistory(){
-  let {data}=await supabaseClient.from("transactions").select("*").order("created_at",{ascending:false}).limit(20);
-  let tb=document.getElementById("histBody"); if(!data||data.length===0){ tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:#888">Belum ada transaksi</td></tr>`; return; }
-  tb.innerHTML=data.map(t=>`<tr><td>${formatWIB(t.created_at)}</td><td><span class="${t.type==="IN"?"badge-in":"badge-out"}">${t.type}</span></td><td><b>${t.code||""}</b> • ${t.rack||""}</td><td>${t.item_code||""}</td><td>${t.qty}</td><td>${t.username||""}</td></tr>`).join("");
+  async function hapusTransaksi(id, code, itemCode, qty, type){
+  if(!confirm("Yakin hapus history ini?\n\n"+type+" "+qty+" "+itemCode+" di "+code+"\nStok di rak akan dibalikin.\n\nOK = Hapus\nBatal = Ga jadi")) return;
+  showLoading();
+  try{
+    // 1. Balikin stok di rak
+    let {data:item} = await supabaseClient.from("rack_items").select("*").eq("code",code).eq("item_code",itemCode).maybeSingle();
+    if(item){
+      let qtyBaru = 0;
+      if(type==="IN"){ qtyBaru = (item.qty||0) - qty; } // IN dihapus = stok dikurangi
+      else { qtyBaru = (item.qty||0) + qty; } // OUT dihapus = stok ditambah balik
+      if(qtyBaru<=0){ await supabaseClient.from("rack_items").delete().eq("id",item.id); }
+      else { await supabaseClient.from("rack_items").update({qty:qtyBaru}).eq("id",item.id); }
+    } else {
+      // Kalau itemnya udah dihapus manual dari rak, tapi historynya masih ada
+      // Kalau yang dihapus itu OUT, berarti harus balikin barangnya
+      if(type==="OUT"){
+        await supabaseClient.from("rack_items").insert({code, item_code:itemCode, qty:qty});
+      }
+    }
+    // 2. Update total rak
+    await syncRackTotal(code);
+    // 3. Hapus historynya
+    let {error} = await supabaseClient.from("transactions").delete().eq("id",id);
+    if(error) throw error;
+    alert("History dihapus, stok udah dibalikin!");
+  }catch(e){ alert("Gagal hapus: "+e.message); }
+  hideLoading();
+  loadHistory(); loadAllData(); if(SELECTED_CODE) loadRackItems(SELECTED_CODE);
 }
+  let {data}=await supabaseClient.from("transactions").select("*").order("created_at",{ascending:false}).limit(20);
+  let tb=document.getElementById("histBody"); if(!data||data.length===0){ tb.innerHTML=`<tr><td colspan="7" style="text-align:center;color:#888">Belum ada transaksi</td></tr>`; return; }
+tb.innerHTML=data.map(t=>`<tr><td>${formatWIB(t.created_at)}</td><td><span class="${t.type==="IN"?"badge-in":"badge-out"}">${t.type}</span></td><td><b>${t.code||""}</b> • ${t.rack||""}</td><td>${t.item_code||""}</td><td>${t.qty}</td><td>${t.username||""}</td><td><button onclick="hapusTransaksi(${t.id},'${t.code}','${t.item_code}',${t.qty},'${t.type}')" style="border:0;background:#FEE2E2;color:#991B1B;padding:5px 8px;border-radius:6px;font-weight:700;cursor:pointer">Hapus</button></td></tr>`).join("");}
 async function doIn(){
     showLoading();
 if(CURRENT_USER.role==="VIEWER"){ hideLoading(); return alert("Viewer tidak bisa IN/OUT"); }
