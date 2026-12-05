@@ -141,7 +141,7 @@ td{padding:12px 10px;border-bottom:1px solid #F5F5F5;vertical-align:middle}
   <button onclick="goBack()" style="padding:8px 14px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-weight:700;margin-bottom:10px">⬅ Kembali ke Dashboard</button>
 <h3 style="margin:0 0 12px">Form IN / OUT - Klik kotak di bawah langsung keisi</h3>
 <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:12px"><span><b>Rak Dipilih:</b> <span id="infoRack">-</span></span><span><b>Terisi:</b> <span id="infoTerisi">0</span></span><span><b>Kosong:</b> <span id="infoKosong">0</span></span><span><b>Qty:</b> <span id="infoQty">0</span></span></div>
-<div class="row"><div class="col"><label>AREA</label><select id="fArea"></select></div><div class="col"><label>RACK</label><select id="fRack"></select></div><div class="col"><label>KODE RAK</label><select id="fCode"></select></div><div class="col"><label>QTY</label><input id="fQty" type="number" value="1" min="1"></div></div>
+<div class="row"><div class="col"><label>AREA</label><select id="fArea"></select></div><div class="col"><label>RACK</label><select id="fRack"></select></div><div class="col"><label>KODE RAK - KETIK MANUAL</label><input id="fCode" list="codeList" placeholder="Ketik C0111..."><datalist id="codeList"></datalist></div><div class="col"><label>QTY</label><input id="fQty" type="number" value="1" min="1"></div></div>
 <div class="row" style="margin-top:12px"><div class="col"><label>ITEM CODE</label><input id="fItem" list="itemList" placeholder="PLA-000001"><datalist id="itemList"></datalist></div><div class="col"><label>ITEM DESCRIPTION</label><input id="fDesc" readonly></div><div class="col"><label>UOM</label><input id="fUom" readonly></div><div class="col"><label>ITEM CODE LAMA</label><input id="fLama" readonly></div></div>
 <div class="row" style="margin-top:14px"><button class="btn-in" id="btnIn" onclick="doIn()">+ STOCK IN</button><button class="btn-out" id="btnOut" onclick="doOut()">- STOCK OUT</button><span id="msg"></span></div>
 
@@ -173,6 +173,11 @@ const SUPABASE_URL = "https://scubdphdxcwwhtimchoq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ep7431Nv5EwHUpxCswGlXw_Hb2IhIA2";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let CURRENT_USER=null, RACK_DATA={}, ITEM_MASTER=[], ACTIVE_AREA="", SELECTED_CODE="", GLOBAL_Q="";
+  function bolehRack(namaRack){
+  if(!namaRack) return false;
+  let n = String(namaRack).trim().toUpperCase();
+  return n==='RACK A'||n==='RACK B'||n==='RACK C'||n==='RACK D'||n==='A'||n==='B'||n==='C'||n==='D';
+}
   let SHOW_TERISI_ONLY=false;
 function toggleTerisiOnly(){ SHOW_TERISI_ONLY=!SHOW_TERISI_ONLY; document.getElementById("btnTerisiOnly").classList.toggle("on",SHOW_TERISI_ONLY); document.getElementById("btnTerisiOnly").textContent=SHOW_TERISI_ONLY?"☑️ Semua Rak":"✅ Yang Terisi Aja"; gridPage=1; render(); }
 let gridPage = 1; let gridPageSize = 20;
@@ -220,8 +225,12 @@ async function loadAllData(){
   while(true){ let {data}=await supabaseClient.from("item_master").select("*").range(fromM,fromM+999); if(!data||data.length===0) break; ITEM_MASTER=ITEM_MASTER.concat(data); if(data.length<1000) break; fromM+=1000; }
   let all=[]; let fromR=0;
   while(true){ let {data}=await supabaseClient.from("racks").select("*").order("code").range(fromR,fromR+999); if(!data||data.length===0) break; all=all.concat(data); if(data.length<1000) break; fromR+=1000; }
-  RACK_DATA={}; all.forEach(r=>{ if(!RACK_DATA[r.area]) RACK_DATA[r.area]={}; if(!RACK_DATA[r.area][r.rack]) RACK_DATA[r.area][r.rack]=[]; RACK_DATA[r.area][r.rack].push(r); });
-  RACK_ITEMS_MAP = {};
+  RACK_DATA={}; all.forEach(r=>{
+    if(!bolehRack(r.rack)) return; // skip E dst, cuma ga ditampilin, ga dihapus
+    if(!RACK_DATA[r.area]) RACK_DATA[r.area]={};
+    if(!RACK_DATA[r.area][r.rack]) RACK_DATA[r.area][r.rack]=[];
+    RACK_DATA[r.area][r.rack].push(r);
+  });  RACK_ITEMS_MAP = {};
   let fromI = 0;
   while(true){
     let {data:items} = await supabaseClient.from("rack_items").select("*").range(fromI, fromI+999);
@@ -246,7 +255,7 @@ async function loadHistory(){
 async function doIn(){
     showLoading();
 if(CURRENT_USER.role==="VIEWER"){ hideLoading(); return alert("Viewer tidak bisa IN/OUT"); }
-  let code=document.getElementById("fCode").value, qty=parseInt(document.getElementById("fQty").value||"0");
+  let code=document.getElementById("fCode").value.trim().toUpperCase(), qty=parseInt(document.getElementById("fQty").value||"0");
   let itemCode=document.getElementById("fItem").value.trim().toUpperCase();
 if(!code||!qty||!itemCode){ hideLoading(); return alert("Lengkapi Kode, Item & Qty"); }
   let {data:slot}=await supabaseClient.from("racks").select("*").eq("code",code).single();
@@ -258,7 +267,8 @@ if(!slot){ hideLoading(); return alert("Kode rak tidak ditemukan"); }
   await supabaseClient.from("racks").update({jumlah_qty:total,rak_terisi:true,rak_kosong:false,last_update:new Date().toISOString(),updated_by:CURRENT_USER.username}).eq("code",code);
   await supabaseClient.from("transactions").insert({area:slot.area,rack:slot.rack,code,item_code:itemCode,qty,type:"IN",username:CURRENT_USER.username});
   document.getElementById("msg").textContent="Berhasil IN "+qty+" "+itemCode+" ke "+code;
-hideLoading(); loadAllData(); loadRackItems(code);
+hideLoading(); loadRackItems(code);
+// GA USAH loadAllData() LAGI - cuma refresh rak yang baru di-input, biar ga freeze
 }
 // MASTER - CUMA ADMIN - BARU
 // MASTER - CUMA ADMIN - BARU
@@ -352,7 +362,8 @@ async function doOut(){
   await supabaseClient.from("racks").update({jumlah_qty:total,rak_terisi:total>0,rak_kosong:total===0,last_update:new Date().toISOString(),updated_by:CURRENT_USER.username}).eq("code",code);
   await supabaseClient.from("transactions").insert({area:slot.area,rack:slot.rack,code,item_code:itemCode,qty,type:"OUT",username:CURRENT_USER.username});
   document.getElementById("msg").textContent="Berhasil OUT "+qty+" "+itemCode+" dari "+code;
-hideLoading(); loadAllData(); loadRackItems(code);
+hideLoading(); loadRackItems(code);
+// GA USAH loadAllData() LAGI - cuma refresh rak yang baru di-input, biar ga freeze
 }
 function getAllSlots(){let a=[]; for(let x in RACK_DATA) for(let r in RACK_DATA[x]) RACK_DATA[x][r].forEach(v=>a.push(v)); return a;}
 function initDropdowns(){
@@ -367,7 +378,7 @@ function onRackChange(){
   let opt=document.getElementById("fRack").options[document.getElementById("fRack").selectedIndex]; if(!opt) return;
   document.getElementById("fArea").value=opt.getAttribute("data-area");
   let list=RACK_DATA[document.getElementById("fArea").value]?.[document.getElementById("fRack").value]||[];
-  let fc=document.getElementById("fCode"); fc.innerHTML=""; list.forEach(x=> fc.innerHTML+=`<option value="${x.code}">${x.code} ${x.rak_terisi?`(TERISI ${x.jumlah_qty})`:`(KOSONG)`}</option>`);
+let dl=document.getElementById("codeList"); if(dl){ dl.innerHTML=""; list.slice(0,50).forEach(x=> dl.innerHTML+=`<option value="${x.code}">`); }
   document.getElementById("infoRack").textContent=document.getElementById("fRack").value+" - "+document.getElementById("fArea").value;
   document.getElementById("infoTerisi").textContent=list.filter(x=>x.rak_terisi).length;
   document.getElementById("infoKosong").textContent=list.filter(x=>x.rak_kosong).length;
@@ -379,7 +390,7 @@ function setAreaFilter(a){ ACTIVE_AREA=a; gridPage=1; ["btnAll","btnRM1","btnSma
   async function selectSlot(code,area,rack){
   SELECTED_CODE=code; document.getElementById("fArea").value=area;
   let fR=document.getElementById("fRack"); for(let i=0;i<fR.options.length;i++){ if(fR.options[i].value===rack && fR.options[i].getAttribute("data-area")===area){ fR.selectedIndex=i; break; } }
-  onRackChange(); document.getElementById("fCode").value=code; onRackChange(); showPage("dash"); render();
+onRackChange(); document.getElementById("fCode").value=code; showPage("dash"); render();
   document.querySelector(".panel").scrollIntoView({behavior:"smooth"});
   await loadRackItems(code);
 }
