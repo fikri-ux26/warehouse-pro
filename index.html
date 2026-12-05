@@ -142,7 +142,7 @@ td{padding:12px 10px;border-bottom:1px solid #F5F5F5;vertical-align:middle}
 <h3 style="margin:0 0 12px">Form IN / OUT - Klik kotak di bawah langsung keisi</h3>
 <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:12px"><span><b>Rak Dipilih:</b> <span id="infoRack">-</span></span><span><b>Terisi:</b> <span id="infoTerisi">0</span></span><span><b>Kosong:</b> <span id="infoKosong">0</span></span><span><b>Qty:</b> <span id="infoQty">0</span></span></div>
 <div class="row"><div class="col"><label>AREA</label><select id="fArea"></select></div><div class="col"><label>RACK</label><select id="fRack"></select></div><div class="col"><label>KODE RAK</label><select id="fCode"></select></div><div class="col"><label>QTY</label><input id="fQty" type="number" value="1" min="1"></div></div>
-<div class="row" style="margin-top:12px"><div class="col"><label>ITEM CODE</label><input id="fItem" list="itemList" placeholder="PLA-000001"><datalist id="itemList"></datalist></div><div class="col"><label>ITEM DESCRIPTION</label><input id="fDesc" readonly></div><div class="col"><label>UOM</label><input id="fUom" readonly></div><div class="col"><label>ITEM CODE LAMA</label><input id="fLama" readonly></div></div>
+<div class="row" style="margin-top:12px"><div class="col"><label>ITEM CODE</label><input id="fItem" list="itemList" placeholder="PLA-000001"><datalist id="itemList"></datalist></div><div class="col"><label>ITEM DESCRIPTION</label><input id="fDesc" readonly></div><div class="col"><label>UOM</label><input id="fUom" readonly></div><div class="col"><label>ITEM CODE LAMA</label><input id="fLama" list="lamaList" placeholder="Ketik Top Hat RAW-000210..."><datalist id="lamaList"></datalist></div></div>
 <div class="row" style="margin-top:14px"><button class="btn-in" id="btnIn" onclick="doIn()">+ STOCK IN</button><button class="btn-out" id="btnOut" onclick="doOut()">- STOCK OUT</button><span id="msg"></span></div>
 
 <!-- MASTER ITEM - CUMA ADMIN - BARIS BARU -->
@@ -247,8 +247,9 @@ async function doIn(){
     showLoading();
 if(CURRENT_USER.role==="VIEWER"){ hideLoading(); return alert("Viewer tidak bisa IN/OUT"); }
   let code=document.getElementById("fCode").value, qty=parseInt(document.getElementById("fQty").value||"0");
-  let itemCode=document.getElementById("fItem").value.trim().toUpperCase();
-if(!code||!qty||!itemCode){ hideLoading(); return alert("Lengkapi Kode, Item & Qty"); }
+let itemBaru=document.getElementById("fItem").value.trim().toUpperCase();
+let itemLama=document.getElementById("fLama").value.trim().toUpperCase();
+let itemCode=itemLama||itemBaru;if(!code||!qty||!itemCode){ hideLoading(); return alert("Lengkapi Kode, Item & Qty"); }
   let {data:slot}=await supabaseClient.from("racks").select("*").eq("code",code).single();
 if(!slot){ hideLoading(); return alert("Kode rak tidak ditemukan"); }
   let {data:ada}=await supabaseClient.from("rack_items").select("*").eq("code",code).eq("item_code",itemCode).maybeSingle();
@@ -338,8 +339,9 @@ async function doOut(){
   if(CURRENT_USER.role==="VIEWER") return alert("Viewer tidak bisa IN/OUT");
   showLoading();
   let code=document.getElementById("fCode").value, qty=parseInt(document.getElementById("fQty").value||"0");
-  let itemCode=document.getElementById("fItem").value.trim().toUpperCase();
-  if(!code||!qty||!itemCode){ hideLoading(); return alert("Lengkapi..."); }("Isi Kode Rak, Item Code & Qty dulu - biar ketauan barang mana yang dikeluarin");
+let itemBaru=document.getElementById("fItem").value.trim().toUpperCase();
+let itemLama=document.getElementById("fLama").value.trim().toUpperCase();
+let itemCode=itemLama||itemBaru;  if(!code||!qty||!itemCode){ hideLoading(); return alert("Lengkapi..."); }("Isi Kode Rak, Item Code & Qty dulu - biar ketauan barang mana yang dikeluarin");
   let {data:slot}=await supabaseClient.from("racks").select("*").eq("code",code).single();
   if(!slot) return alert("Kode rak tidak ditemukan");
   let {data:item}=await supabaseClient.from("rack_items").select("*").eq("code",code).eq("item_code",itemCode).maybeSingle();
@@ -358,10 +360,9 @@ function getAllSlots(){let a=[]; for(let x in RACK_DATA) for(let r in RACK_DATA[
 function initDropdowns(){
   let fA=document.getElementById("fArea"), fR=document.getElementById("fRack"); fA.innerHTML=""; Object.keys(RACK_DATA).forEach(a=> fA.innerHTML+=`<option>${a}</option>`);
   fR.innerHTML=""; for(let a in RACK_DATA) for(let r in RACK_DATA[a]) fR.innerHTML+=`<option value="${r}" data-area="${a}">${r} - ${a} (${RACK_DATA[a][r].length})</option>`;
-  let dl=document.getElementById("itemList"); dl.innerHTML=""; ITEM_MASTER.forEach(i=> dl.innerHTML+=`<option value="${i.item_code}">${i.item_description} | ${i.uom}</option>`);
-  fA.onchange=()=>{ let rs=Object.keys(RACK_DATA[fA.value]||{}); if(rs.length) fR.value=rs[0]; onRackChange(); }; fR.onchange=onRackChange;
-  document.getElementById("fItem").oninput=(e)=>{ let v=e.target.value; let it=ITEM_MASTER.find(x=>x.item_code===v)||ITEM_MASTER.find(x=>x.item_code_lama===v); document.getElementById("fDesc").value=it?it.item_description:""; document.getElementById("fUom").value=it?it.uom:""; document.getElementById("fLama").value=it?it.item_code_lama:""; };
-  onRackChange();
+let dl2=document.getElementById("lamaList"); if(dl2){ dl2.innerHTML=""; ITEM_MASTER.forEach(i=>{ if(i.item_code_lama) dl2.innerHTML+=`<option value="${i.item_code_lama}">${i.item_code} | ${i.item_description}</option>`; }); }  fA.onchange=()=>{ let rs=Object.keys(RACK_DATA[fA.value]||{}); if(rs.length) fR.value=rs[0]; onRackChange(); }; fR.onchange=onRackChange;
+document.getElementById("fItem").oninput=(e)=>{ let v=e.target.value.trim().toUpperCase(); let it=ITEM_MASTER.find(x=>x.item_code===v)||ITEM_MASTER.find(x=>x.item_code_lama===v); document.getElementById("fDesc").value=it?it.item_description:""; document.getElementById("fUom").value=it?it.uom:""; };
+document.getElementById("fLama").oninput=(e)=>{ let v=e.target.value.trim().toUpperCase(); let it=ITEM_MASTER.find(x=>x.item_code_lama===v)||ITEM_MASTER.find(x=>x.item_code===v); document.getElementById("fDesc").value=it?it.item_description:""; document.getElementById("fUom").value=it?it.uom:""; };  onRackChange();
 }
 function onRackChange(){
   let opt=document.getElementById("fRack").options[document.getElementById("fRack").selectedIndex]; if(!opt) return;
