@@ -278,6 +278,7 @@ tb.querySelectorAll(".btn-hapus-hist").forEach(btn=>{
     hapusTransaksi(btn.dataset.id, btn.dataset.code, btn.dataset.item, Number(btn.dataset.qty), btn.dataset.type);
   });
 });
+}
   async function doIn(){
     showLoading();
 if(CURRENT_USER.role==="VIEWER"){ hideLoading(); return alert("Viewer tidak bisa IN/OUT"); }
