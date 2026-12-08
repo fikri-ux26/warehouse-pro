@@ -476,15 +476,32 @@ let order=["RAW MATERIAL","SMALL RACK","RAW MATERIAL (2)","CHEMICAL","CRITICAL",
   document.getElementById("footCount").textContent=`Menampilkan 20 rak per halaman • Total ${all.length} slot`;
 }
 async function renderSearch(){
-  let el=document.getElementById("searchResult"); if(!GLOBAL_Q){ el.innerHTML=`<p style="color:#888">Ketik di search atas untuk cari...</p>`; return; }
-  let {data:itemsTambahan}=await supabaseClient.from("rack_items").select("*").ilike("item_code","%"+GLOBAL_Q+"%");
+  let el=document.getElementById("searchResult"); 
+  if(!GLOBAL_Q){ el.innerHTML=`<p style="color:#888">Ketik di search atas untuk cari...</p>`; return; }
+
+  // Cari di rack_items - kode ATAU deskripsi
+  let {data:itemsTambahan}=await supabaseClient.from("rack_items").select("*").or(`item_code.ilike.%${GLOBAL_Q}%,item_description.ilike.%${GLOBAL_Q}%`);
   let kodeDariTambahan=(itemsTambahan||[]).map(x=>x.code);
+
   let all=getAllSlots().filter(x=> x.code.toLowerCase().includes(GLOBAL_Q) || (x.item_code||"").toLowerCase().includes(GLOBAL_Q) || (x.item_description||"").toLowerCase().includes(GLOBAL_Q) || kodeDariTambahan.includes(x.code));
+
   if(all.length===0){ el.innerHTML=`<p>Tidak ketemu "${GLOBAL_Q}"</p>`; return; }
+
   el.innerHTML=`<p>Ditemukan ${all.length} hasil untuk "<b>${GLOBAL_Q}</b>"</p><table><thead><tr><th>Kode Rak</th><th>Area / Rack</th><th>Status</th><th>Isi Rak</th><th>Qty Total</th><th>Aksi</th></tr></thead><tbody>`+all.slice(0,50).map(x=>{
-    let extra=(itemsTambahan||[]).filter(y=>y.code===x.code).map(y=>y.item_code+" ("+y.qty+")").join(", ");
-    let isi=extra?extra:((x.item_code||"-")+" - "+(x.item_description||""));
-    return `<tr><td><b>${x.code}</b></td><td>${x.area} / ${x.rack}</td><td>${x.rak_terisi?"TERISI":"KOSONG"}</td><td>${isi}</td><td>${x.jumlah_qty||0}</td><td><button onclick="selectSlot('${x.code}','${x.area}','${x.rack}')">Pilih</button></td></tr>`;
+    let itemsDiRak = (RACK_ITEMS_MAP[x.code]||[]);
+    if(itemsDiRak.length===0) itemsDiRak = (itemsTambahan||[]).filter(y=>y.code===x.code);
+
+    let isi = itemsDiRak.map(y=>{
+      let desc = y.item_description || "";
+      if(!desc){
+        let m = ITEM_MASTER.find(m=>m.item_code===y.item_code || m.item_code_lama===y.item_code);
+        if(m) desc = m.item_description || "";
+      }
+      return `<b>${y.item_code}</b> (${y.qty})${desc ? ` - ${desc}` : ``}`;
+    }).join("<br>");
+
+    if(!isi) isi = ((x.item_code||"-")+" - "+(x.item_description||""));
+    return `<tr><td><b>${x.code}</b></td><td>${x.area} / ${x.rack}</td><td>${x.rak_terisi?"TERISI":"KOSONG"}</td><td style="max-width:320px">${isi}</td><td>${x.jumlah_qty||0}</td><td><button onclick="selectSlot('${x.code}','${x.area}','${x.rack}')">Pilih</button></td></tr>`;
   }).join("")+`</tbody></table>`;
 }
 async function doExport(){
